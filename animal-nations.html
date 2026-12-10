@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<meta name="theme-color" content="#0d1117">
+<title>ANIMAL NATIONS – شبیه‌ساز حکومت و جنگ حیوانات</title>
+<style>
+/* ===================== پایه و متغیرها ===================== */
+:root{
+  --bg:#0b0f14; --bg2:#0f151d; --panel:#141c26; --panel2:#1a2431; --panel3:#202c3b;
+  --gold:#d4af37; --gold2:#f2cf6b; --gold-dim:#8a7024;
+  --green:#2e7d4f; --green2:#3fa46a; --green-dark:#12291d;
+  --red:#c0392b; --red2:#e74c3c; --blue:#2c6fbb; --blue2:#4a90d9;
+  --gray:#8b949e; --gray2:#5b6672; --text:#e8eef4; --text2:#aebac6;
+  --border:#2a3644; --border2:#3a4a5c;
+  --shadow:0 6px 24px rgba(0,0,0,.45);
+  --radius:14px; --radius-sm:9px;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html{font-size:15px;}
+body{
+  font-family:Tahoma,'Segoe UI',Arial,sans-serif;
+  background:var(--bg); color:var(--text); direction:rtl; text-align:right;
+  min-height:100vh; overflow-x:hidden;
+  background-image:radial-gradient(circle at 15% 10%, rgba(212,175,55,.06), transparent 40%),
+                   radial-gradient(circle at 85% 90%, rgba(46,125,79,.08), transparent 45%);
+}
+h1,h2,h3,h4{font-weight:700;}
+button,input,select,textarea{font-family:inherit; font-size:inherit; color:inherit;}
+a{color:var(--gold2); text-decoration:none;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border2); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+.hidden{display:none !important;}
+
+/* ===================== هدر ===================== */
+.topbar{
+  position:sticky; top:0; z-index:60;
+  background:linear-gradient(180deg,#101822 0%,#0d141c 100%);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.brand{display:flex; align-items:center; gap:10px; flex:1; min-width:180px;}
+.brand-logo{
+  width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:24px; background:linear-gradient(135deg,#2a2410,#4a3c12); border:1px solid var(--gold-dim);
+  box-shadow:0 0 14px rgba(212,175,55,.25);
+}
+.brand h1{font-size:1.05rem; letter-spacing:.5px; color:var(--gold2); line-height:1.2;}
+.brand p{font-size:.72rem; color:var(--gray); margin-top:2px;}
+.top-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.day-badge{
+  background:linear-gradient(135deg,#1d2b1f,#25402c); border:1px solid #3c6a4a;
+  color:#9fe0b4; padding:7px 12px; border-radius:999px; font-size:.82rem; font-weight:700; white-space:nowrap;
+}
+.save-dot{width:9px; height:9px; border-radius:50%; background:var(--green2); display:inline-block; margin-left:5px; box-shadow:0 0 8px var(--green2);}
+.save-dot.dirty{background:var(--gold); box-shadow:0 0 8px var(--gold);}
+
+/* ===================== فرم‌ها ===================== */
+select,input[type=text],input[type=number],input[type=password],textarea{
+  width:100%; background:var(--panel2); border:1px solid var(--border2); border-radius:var(--radius-sm);
+  padding:11px 12px; color:var(--text); outline:none; transition:border .15s, box-shadow .15s;
+}
+select:focus,input:focus,textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(212,175,55,.18);}
+textarea{min-height:84px; resize:vertical;}
+label{display:block; font-size:.8rem; color:var(--text2); margin:10px 0 5px; font-weight:700;}
+.form-row{display:flex; gap:10px; flex-wrap:wrap;}
+.form-row>*{flex:1; min-width:130px;}
+.hint{font-size:.74rem; color:var(--gray); margin-top:5px; line-height:1.7;}
+.err{color:#ff8a80; font-size:.78rem; margin-top:5px;}
+
+/* ===================== دکمه‌ها ===================== */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  border:1px solid transparent; border-radius:var(--radius-sm); cursor:pointer;
+  padding:11px 16px; font-size:.88rem; font-weight:700; transition:transform .06s, filter .15s, background .15s;
+  min-height:44px; user-select:none; line-height:1.5;
+}
+.btn:active{transform:scale(.96);}
+.btn-gold{background:linear-gradient(135deg,#c9a227,#e8c65a); color:#241c04; border-color:#b8952a;}
+.btn-green{background:linear-gradient(135deg,#23653f,#33915c); color:#eaffee; border-color:#2c7a4d;}
+.btn-red{background:linear-gradient(135deg,#8e2b21,#c0392b); color:#ffe9e6; border-color:#a33527;}
+.btn-blue{background:linear-gradient(135deg,#245a94,#3377bb); color:#eaf3ff; border-color:#2c6aa6;}
+.btn-dark{background:var(--panel3); color:var(--text); border-color:var(--border2);}
+.btn-outline{background:transparent; color:var(--gold2); border-color:var(--gold-dim);}
+.btn-ghost{background:transparent; color:var(--text2); border-color:var(--border);}
+.btn-sm{padding:7px 11px; min-height:36px; font-size:.78rem; border-radius:8px;}
+.btn-xs{padding:5px 9px; min-height:30px; font-size:.72rem; border-radius:7px;}
+.btn-block{width:100%;}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+
+/* ===================== کارت‌ها ===================== */
+.page{padding:14px 12px 110px; max-width:1100px; margin:0 auto;}
+.page-title{
+  display:flex; align-items:center; gap:10px; margin:4px 0 14px;
+}
+.page-title .ico{
+  width:42px; height:42px; border-radius:11px; background:var(--panel2); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center; font-size:21px;
+}
+.page-title h2{font-size:1.12rem;}
+.page-title p{font-size:.76rem; color:var(--gray); margin-top:2px;}
+.card{
+  background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+  border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:13px;
+  box-shadow:var(--shadow);
+}
+.card-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:11px; flex-wrap:wrap;}
+.card-h h3{font-size:.95rem; display:flex; align-items:center; gap:7px;}
+.card-h .sub{font-size:.73rem; color:var(--gray);}
+.hero{
+  background:linear-gradient(135deg,#1b2a1e 0%,#16202c 55%,#241f10 100%);
+  border:1px solid #3d5c44; position:relative; overflow:hidden;
+}
+.hero::after{
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 90% -20%, rgba(212,175,55,.18), transparent 55%);
+  pointer-events:none;
+}
+.hero .big{font-size:1.5rem; font-weight:900; color:var(--gold2); line-height:1.6;}
+
+/* ===================== آمار و منابع ===================== */
+.kpi-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:9px;}
+.kpi{
+  background:var(--panel2); border:1px solid var(--border); border-radius:11px; padding:11px 12px;
+}
+.kpi .k-label{font-size:.72rem; color:var(--gray); display:flex; align-items:center; gap:5px;}
+.kpi .k-value{font-size:1.12rem; font-weight:800; margin-top:5px; color:var(--text);}
+.kpi.gold .k-value{color:var(--gold2);} .kpi.green .k-value{color:#8fe3ab;}
+.kpi.red .k-value{color:#ff9c8f;} .kpi.blue .k-value{color:#8ec2f5;}
+.res-bar{display:flex; gap:7px; flex-wrap:wrap;}
+.res-pill{
+  display:inline-flex; align-items:center; gap:6px; background:var(--panel2);
+  border:1px solid var(--border2); padding:7px 11px; border-radius:999px; font-size:.8rem; font-weight:700;
+}
+.tag{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:.72rem; font-weight:700; border:1px solid;}
+.tag-gold{background:rgba(212,175,55,.14); color:var(--gold2); border-color:var(--gold-dim);}
+.tag-green{background:rgba(63,164,106,.15); color:#8fe3ab; border-color:#2e7d4f;}
+.tag-red{background:rgba(231,76,60,.14); color:#ff9c8f; border-color:#a33527;}
+.tag-blue{background:rgba(74,144,217,.14); color:#8ec2f5; border-color:#2c6fae;}
+.tag-gray{background:rgba(139,148,158,.12); color:var(--text2); border-color:var(--border2);}
+.divider{height:1px; background:var(--border); margin:13px 0;}
+
+/* ===================== جدول‌ها ===================== */
+.table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:11px;}
+table.data{width:100%; border-collapse:collapse; min-width:520px; font-size:.8rem;}
+table.data th{
+  background:#1b2635; color:var(--gold2); font-size:.74rem; padding:10px 9px; text-align:right;
+  border-bottom:1px solid var(--border2); white-space:nowrap; position:sticky; top:0;
+}
+table.data td{padding:9px; border-bottom:1px solid var(--border); vertical-align:middle; line-height:1.8;}
+table.data tr:last-child td{border-bottom:none;}
+table.data tr:nth-child(even) td{background:rgba(255,255,255,.015);}
+.cell-actions{display:flex; gap:5px; flex-wrap:wrap;}
+
+/* ===================== نوار پیشرفت ===================== */
+.progress{height:10px; background:#20262f; border-radius:999px; overflow:hidden; border:1px solid var(--border);}
+.progress>span{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--green),var(--green2)); transition:width .3s;}
+.progress.gold>span{background:linear-gradient(90deg,#a8842a,var(--gold2));}
+.progress.red>span{background:linear-gradient(90deg,#8e2b21,var(--red2));}
+
+/* ===================== نوار پایین و منو ===================== */
+.bottombar{
+  position:fixed; bottom:0; left:0; right:0; z-index:70;
+  background:rgba(13,20,28,.97); border-top:1px solid var(--border);
+  display:flex; justify-content:space-around; align-items:stretch;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+  backdrop-filter:blur(8px);
+}
+.nav-btn{
+  flex:1; max-width:120px; background:transparent; border:none; color:var(--gray);
+  display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 2px;
+  font-size:.68rem; border-radius:11px; cursor:pointer; font-weight:700; min-height:52px;
+}
+.nav-btn .n-ico{font-size:1.25rem;}
+.nav-btn.active{color:var(--gold2); background:rgba(212,175,55,.1);}
+.drawer{
+  position:fixed; inset:0; z-index:90; background:rgba(5,8,12,.72);
+  display:flex; align-items:flex-end; backdrop-filter:blur(3px);
+}
+.drawer-panel{
+  width:100%; max-height:88vh; overflow-y:auto; background:var(--bg2);
+  border-top:1px solid var(--border2); border-radius:20px 20px 0 0; padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));
+  animation:slideUp .22s ease;
+}
+@keyframes slideUp{from{transform:translateY(40px); opacity:.4;} to{transform:none; opacity:1;}}
+.drawer-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:13px;}
+.drawer-head h2{font-size:1.05rem; color:var(--gold2);}
+.drawer-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:9px;}
+.drawer-item{
+  background:var(--panel2); border:1px solid var(--border); border-radius:12px; padding:12px 6px;
+  display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; font-size:.72rem;
+  font-weight:700; color:var(--text2); text-align:center; min-height:82px; justify-content:center;
+}
+.drawer-item .d-ico{font-size:1.45rem;}
+.drawer-item.active{border-color:var(--gold-dim); color:var(--gold2); background:rgba(212,175,55,.08);}
+.drawer-item.locked{opacity:.5;}
+
+/* ===================== مودال و توست ===================== */
+.modal-backdrop{
+  position:fixed; inset:0; z-index:100; background:rgba(4,7,11,.7);
+  display:flex; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(3px);
+}
+.modal{
+  width:100%; max-width:520px; max-height:86vh; overflow-y:auto;
+  background:var(--panel); border:1px solid var(--border2); border-radius:16px; box-shadow:var(--shadow);
+  animation:pop .18s ease;
+}
+@keyframes pop{from{transform:scale(.94); opacity:0;} to{transform:none; opacity:1;}}
+.modal-h{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 16px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--panel); z-index:2;
+}
+.modal-h h3{font-size:1rem; color:var(--gold2);}
+.modal-b{padding:16px; font-size:.86rem; line-height:2;}
+.modal-f{padding:12px 16px 16px; display:flex; gap:8px; flex-wrap:wrap;}
+.icon-btn{
+  width:36px; height:36px; border-radius:9px; border:1px solid var(--border2); background:var(--panel2);
+  color:var(--text2); font-size:1rem; cursor:pointer;
+}
+#toast-root{position:fixed; top:14px; left:14px; right:14px; z-index:120; display:flex; flex-direction:column; gap:8px; pointer-events:none;}
+.toast{
+  background:#1c2836; border:1px solid var(--border2); border-right:4px solid var(--gold);
+  color:var(--text); padding:11px 14px; border-radius:11px; font-size:.82rem; box-shadow:var(--shadow);
+  animation:toastIn .22s ease; line-height:1.9;
+}
+.toast.success{border-right-color:var(--green2);}
+.toast.error{border-right-color:var(--red2);}
+@keyframes toastIn{from{transform:translateY(-12px); opacity:0;} to{transform:none; opacity:1;}}
+
+/* ===================== نقشه ===================== */
+.map-frame{
+  background:linear-gradient(180deg,#0e1b26,#0a141d); border:1px solid var(--border2);
+  border-radius:var(--radius); overflow:hidden; position:relative;
+}
+.map-frame svg{display:block; width:100%; height:auto;}
+.map-legend{display:flex; gap:8px; flex-wrap:wrap; margin-top:11px;}
+.legend-item{display:flex; align-items:center; gap:6px; font-size:.74rem; color:var(--text2);}
+.legend-dot{width:13px; height:13px; border-radius:4px; border:1px solid rgba(255,255,255,.25);}
+.map-marker{cursor:pointer;}
+.map-marker:hover .mk-bg, .map-marker:active .mk-bg{stroke:#fff; stroke-width:2.5;}
+.region{cursor:pointer; transition:filter .15s;}
+.region:hover{filter:brightness(1.18);}
+
+/* ===================== گرید و چیدمان ===================== */
+.grid2{display:grid; grid-template-columns:1fr; gap:13px;}
+.grid3{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:11px;}
+@media(min-width:720px){
+  .grid2{grid-template-columns:1fr 1fr;}
+  .page{padding:20px 20px 110px;}
+  .brand h1{font-size:1.25rem;}
+  .drawer-panel{max-width:860px; margin:0 auto; border-radius:20px;}
+}
+.mini-card{
+  background:var(--panel2); border:1px solid var(--border); border-radius:11px; padding:12px;
+  display:flex; flex-direction:column; gap:7px;
+}
+.mini-card .m-title{font-weight:800; font-size:.88rem; display:flex; align-items:center; gap:7px;}
+.mini-card .m-desc{font-size:.75rem; color:var(--gray); line-height:1.9;}
+.list-item{
+  display:flex; justify-content:space-between; align-items:center; gap:9px; flex-wrap:wrap;
+  background:var(--panel2); border:1px solid var(--border); border-radius:11px; padding:11px 12px; margin-bottom:8px;
+}
+.list-item .li-main{flex:1; min-width:170px;}
+.list-item .li-title{font-weight:800; font-size:.86rem;}
+.list-item .li-sub{font-size:.73rem; color:var(--gray); margin-top:3px; line-height:1.9;}
+.history-item{
+  border-right:3px solid var(--border2); padding:9px 12px; margin-bottom:8px; background:var(--panel2);
+  border-radius:8px; font-size:.79rem; line-height:2;
+}
+.history-item .h-day{color:var(--gold2); font-size:.72rem; font-weight:700;}
+.history-item.war{border-right-color:var(--red2);}
+.history-item.win{border-right-color:var(--green2);}
+.history-item.law{border-right-color:var(--blue2);}
+.history-item.economy{border-right-color:var(--gold);}
+.empty-state{
+  text-align:center; padding:26px 12px; color:var(--gray); font-size:.83rem; line-height:2.1;
+}
+.empty-state .e-ico{font-size:2.2rem; display:block; margin-bottom:8px;}
+.stat-line{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--border); font-size:.82rem;}
+.stat-line:last-child{border-bottom:none;}
+.stat-line .sl-k{color:var(--text2);}
+.stat-line .sl-v{font-weight:800;}
+section.block{margin-bottom:18px;}
+.badge-count{
+  background:var(--red2); color:#fff; border-radius:999px; font-size:.66rem; padding:2px 7px; font-weight:800;
+}
+.lock-screen{
+  position:fixed; inset:0; z-index:200; background:rgba(6,9,13,.92); display:flex;
+  align-items:center; justify-content:center; padding:18px;
+}
+.lock-box{max-width:380px; width:100%; background:var(--panel); border:1px solid var(--gold-dim); border-radius:18px; padding:22px; text-align:center;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">🦁</div>
+    <div>
+      <h1>ANIMAL NATIONS</h1>
+      <p>شبیه‌ساز کامل حکومت و جنگ حیوانات</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="day-badge" id="day-badge">🗓 روز ۱</span>
+    <select id="player-select" data-action="switch-player" style="width:auto; min-width:128px; padding:8px 10px; font-size:.8rem;"></select>
+    <button class="btn btn-sm btn-outline" data-action="save-now"><span class="save-dot" id="save-dot"></span>ذخیره</button>
+  </div>
+</header>
+<main id="page" class="page"></main>
+<nav class="bottombar" id="bottombar"></nav>
+<div id="drawer" class="drawer hidden" data-action="close-drawer-bg">
+  <div class="drawer-panel" id="drawer-panel">
+    <div class="drawer-head">
+      <h2>📋 منوی بازی</h2>
+      <button class="icon-btn" data-action="close-drawer">✕</button>
+    </div>
+    <div class="drawer-grid" id="drawer-grid"></div>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script>
+'use strict';
+/* =========================================================
+   ANIMAL NATIONS – هسته بازی (وضعیت، ثابت‌ها، ابزارها)
+   ========================================================= */
+
+/* ---------- ابزارهای عمومی ---------- */
+function $(sel, el){ return (el||document).querySelector(sel); }
+function $$(sel, el){ return Array.prototype.slice.call((el||document).querySelectorAll(sel)); }
+var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+function fa(n){ return String(n).replace(/[0-9]/g, function(d){ return FA_DIGITS[+d]; }); }
+function fmt(n){ n = Number(n||0); return fa(n.toLocaleString('en-US')); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(m){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function chance(p){ return Math.random()*100 < p; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function copy(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(){ return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+function toast(msg, type){
+  var root = $('#toast-root'); if(!root) return;
+  var t = document.createElement('div');
+  t.className = 'toast ' + (type||'info');
+  t.textContent = msg;
+  root.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 3800);
+}
+
+var _pendingConfirm = null;
+function openModal(title, bodyHtml, footerHtml){
+  var root = $('#modal-root');
+  root.innerHTML =
+    '<div class="modal-backdrop" data-action="modal-bg-close">' +
+      '<div class="modal" data-stop="1">' +
+        '<div class="modal-h"><h3>'+esc(title)+'</h3><button class="icon-btn" data-action="close-modal">✕</button></div>' +
+        '<div class="modal-b">'+bodyHtml+'</div>' +
+        (footerHtml ? '<div class="modal-f">'+footerHtml+'</div>' : '') +
+      '</div>' +
+    '</div>';
+}
+function closeModal(){ var r=$('#modal-root'); if(r) r.innerHTML=''; _pendingConfirm=null; }
+function confirmAction(msg, onYes){
+  _pendingConfirm = onYes;
+  openModal('تأیید عملیات', '<p style="line-height:2.2">'+msg+'</p>',
+    '<button class="btn btn-green" data-action="confirm-yes">بله، انجام بده</button>' +
+    '<button class="btn btn-ghost" data-action="close-modal">انصراف</button>');
+}
+
+/* ---------- ثابت‌های بازی ---------- */
+var DEFAULT_SPECIES = [
+  { id:'horse',    name:'اسب',    basePower:60, emoji:'🐎' },
+  { id:'lion',     name:'شیر',    basePower:85, emoji:'🦁' },
+  { id:'elephant', name:'فیل',    basePower:90, emoji:'🐘' },
+  { id:'wolf',     name:'گرگ',    basePower:75, emoji:'🐺' },
+  { id:'bear',     name:'خرس',   basePower:80, emoji:'🐻' },
+  { id:'fox',      name:'روباه', basePower:45, emoji:'🦊' },
+  { id:'duck',     name:'اردک',  basePower:30, emoji:'🦆' },
+  { id:'rabbit',   name:'خرگوش', basePower:25, emoji:'🐇' },
+  { id:'eagle',    name:'عقاب',  basePower:70, emoji:'🦅' }
+];
+
+var JOBS = {
+  warrior:   { name:'رزمنده',    emoji:'⚔️', baseDays:4, foodPerDay:4, goldPerDay:2, minLevel:1, minPower:0,
+               desc:'در جنگ‌ها ۲ امتیاز حمله به ارتش اضافه می‌کند.' },
+  guard:     { name:'نگهبان',    emoji:'🛡️', baseDays:3, foodPerDay:3, goldPerDay:1, minLevel:1, minPower:0,
+               desc:'۳ امتیاز دفاعی به کشور اضافه می‌کند.' },
+  commander: { name:'فرمانده',   emoji:'🎖️', baseDays:6, foodPerDay:6, goldPerDay:4, minLevel:2, minPower:55,
+               desc:'امتیاز حمله و عملیات نظامی را بر اساس مهارت افزایش می‌دهد.' },
+  spy:       { name:'جاسوس',     emoji:'🥷', baseDays:5, foodPerDay:3, goldPerDay:3, minLevel:1, minPower:35,
+               desc:'شانس موفقیت عملیات جاسوسی و اطلاعاتی را بالا می‌برد.' },
+  messenger: { name:'نامه‌رسان',  emoji:'🕊️', baseDays:2, foodPerDay:2, goldPerDay:1, minLevel:1, minPower:0,
+               desc:'مصونیت کامل دارد و نامه‌های بین کشورها را منتقل می‌کند.' },
+  doctor:    { name:'پزشک',      emoji:'⚕️', baseDays:5, foodPerDay:4, goldPerDay:3, minLevel:1, minPower:0,
+               desc:'سلامت حیوانات کشور را بازیابی می‌کند.' },
+  engineer:  { name:'مهندس',     emoji:'🏗️', baseDays:5, foodPerDay:3, goldPerDay:3, minLevel:1, minPower:45,
+               desc:'هزینه و زمان ساخت ساختمان‌ها را کاهش می‌دهد.' },
+  farmer:    { name:'کشاورز',    emoji:'🌾', baseDays:3, foodPerDay:2, goldPerDay:1, minLevel:1, minPower:0,
+               desc:'تولید غذای روزانه کشور را افزایش می‌دهد.' },
+  merchant:  { name:'تاجر',      emoji:'💰', baseDays:4, foodPerDay:3, goldPerDay:2, minLevel:1, minPower:0,
+               desc:'درآمد طلا و سود تجارت را افزایش می‌دهد.' },
+  diplomat:  { name:'دیپلمات',  emoji:'🤝', baseDays:4, foodPerDay:2, goldPerDay:2, minLevel:1, minPower:0,
+               desc:'موفقیت پیمان‌ها و روابط دیپلماتیک را بهبود می‌بخشد.' },
+  miner:     { name:'معدن‌کار',  emoji:'⛏️', baseDays:3, foodPerDay:2, goldPerDay:2, minLevel:1, minPower:0,
+               desc:'تولید طلا و چوب کشور را افزایش می‌دهد.' }
+};
+
+var SPEEDS = {
+  normal:    { name:'عادی (۱ برابر منابع)',        costMult:1, dayReduce:0, dayDiv:0 },
+  fast:      { name:'تسریع‌شده (۲ برابر منابع)',     costMult:2, dayReduce:2, dayDiv:0 },
+  intensive: { name:'فشرده (۳ برابر منابع)',         costMult:3, dayReduce:0, dayDiv:2 }
+};
+
+var POSITIONS = {
+  emperor:   { name:'امپراتور',        emoji:'👑', effect:'رشد جمعیت، افزایش همگانی تولید و اقتدار حکومت' },
+  eco:       { name:'وزیر اقتصاد',     emoji:'💹', effect:'افزایش تولید منابع و کاهش هزینه‌ها' },
+  war:       { name:'وزیر جنگ',        emoji:'⚔️', effect:'افزایش قدرت حمله ارتش' },
+  dip:       { name:'وزیر دیپلماسی',   emoji:'🤝', effect:'بهبود روابط و موفقیت پیمان‌ها' },
+  commander: { name:'فرمانده ارتش',    emoji:'🎖️', effect:'افزایش امتیاز عملیات و حمله نظامی' },
+  spymaster: { name:'رئیس جاسوسی',     emoji:'🕶️', effect:'افزایش احتمال موفقیت عملیات' },
+  agri:      { name:'وزیر کشاورزی',    emoji:'🌾', effect:'افزایش تولید غذا و آب' },
+  build:     { name:'وزیر ساخت‌وساز',   emoji:'🏗️', effect:'کاهش هزینه و زمان ساخت ساختمان‌ها' }
+};
+
+var BUILDINGS = {
+  castle:    { name:'قلعه',               emoji:'🏰', cost:{wood:100, gold:50},  days:3, effect:'۵ امتیاز دفاعی' },
+  tower:     { name:'برج دفاعی',          emoji:'🗼', cost:{wood:60,  gold:30},  days:2, effect:'۳ امتیاز دفاعی' },
+  farm:      { name:'مزرعه',              emoji:'🌾', cost:{wood:50,  gold:20},  days:2, effect:'تولید روزانه غذا و آب' },
+  mine:      { name:'معدن',               emoji:'⛏️', cost:{wood:80,  gold:40},  days:3, effect:'تولید روزانه طلا و چوب' },
+  warehouse: { name:'انبار',              emoji:'🏬', cost:{wood:40,  gold:20},  days:1, effect:'۵٪ افزایش کل تولیدات' },
+  barracks:  { name:'سربازخانه',          emoji:'🪖', cost:{wood:70,  gold:35},  days:2, effect:'۱۰٪ کاهش هزینه آموزش' },
+  hospital:  { name:'بیمارستان',          emoji:'🏥', cost:{wood:60,  gold:40},  days:2, effect:'بازیابی سلامت روزانه حیوانات' },
+  market:    { name:'بازار',              emoji:'🏪', cost:{wood:50,  gold:50},  days:2, effect:'کاهش هزینه تجارت و درآمد طلا' },
+  spycenter: { name:'مرکز جاسوسی',        emoji:'🕶️', cost:{wood:65,  gold:45},  days:3, effect:'افزایش موفقیت عملیات و دفاع اطلاعاتی' },
+  school:    { name:'مدرسه آموزش حیوانات', emoji:'🎓', cost:{wood:55,  gold:35},  days:2, effect:'۱۰٪ کاهش زمان آموزش' }
+};
+
+var WAR_TYPES = {
+  territory:   { name:'جنگ تصرف قلمرو', emoji:'🗺️', desc:'برنده قلمرو بازنده را تصاحب می‌کند.' },
+  resource:    { name:'جنگ منابع',      emoji:'💎', desc:'برنده بخشی از منابع بازنده را به غنیمت می‌برد.' },
+  capture:     { name:'جنگ اسیرگیری',   emoji:'⛓️', desc:'برنده تعدادی از حیوانات بازنده را اسیر می‌کند.' },
+  reparations: { name:'جنگ غرامت',      emoji:'🪙', desc:'بازنده غرامت طلا و غذا می‌پردازد.' },
+  defensive:   { name:'جنگ دفاعی',      emoji:'🛡️', desc:'کشور مدافع ۲۵٪ امتیاز دفاعی اضافه می‌گیرد.' }
+};
+
+var OPS = {
+  spy:      { name:'جاسوسی',          emoji:'🕵️', cost:{food:10, gold:15}, days:1, baseChance:55, desc:'کسب اطلاعات و سرقت اندک طلا' },
+  ambush:   { name:'کمین',            emoji:'🪤', cost:{food:15, gold:10}, days:1, baseChance:45, desc:'اسیر کردن یک حیوان دشمن در صورت موفقیت' },
+  sabotage: { name:'خرابکاری',        emoji:'🧨', cost:{food:12, gold:18}, days:2, baseChance:40, desc:'کاهش ذخایر و آسیب موقت به دفاع دشمن' },
+  raid:     { name:'یورش منابع',      emoji:'🏇', cost:{food:20, gold:15}, days:1, baseChance:50, desc:'غارت بخشی از منابع دشمن' },
+  rescue:   { name:'نجات اسیر',       emoji:'🦺', cost:{food:25, gold:25}, days:2, baseChance:35, desc:'آزاد کردن یکی از اسیران خودی' },
+  recon:    { name:'شناسایی دشمن',    emoji:'🔭', cost:{food:8,  gold:8},  days:1, baseChance:65, desc:'افشای اطلاعات ارتش دشمن برای چند روز' },
+  caravan:  { name:'محافظت از کاروان', emoji:'🐫', cost:{food:10, gold:5},  days:1, baseChance:75, desc:'دریافت منابع اضافی از کاروان تجاری' }
+};
+
+var LAW_CATS = ['نظامی','اقتصادی','اجتماعی','دیپلماتیک','محیط‌زیستی','حکومتی'];
+var LAW_EFFECTS = {
+  none:      { name:'بدون اثر مکانیکی', emoji:'📜', desc:'فقط ثبت قانون در تاریخچه' },
+  tax:       { name:'مالیات',           emoji:'🪙', desc:'۱۵٪ افزایش تولید طلا، ۵٪ کاهش تولید غذا' },
+  training:  { name:'آموزش',            emoji:'🎓', desc:'۱۵٪ کاهش هزینه آموزش حیوانات' },
+  defense:   { name:'دفاع',             emoji:'🛡️', desc:'۱۰٪ افزایش امتیاز دفاع کشور' },
+  trade:     { name:'تجارت',             emoji:'💱', desc:'۲۰٪ کاهش هزینه مبادلات تجاری' },
+  production:{ name:'تولید',            emoji:'⚙️', desc:'۱۰٪ افزایش کل تولیدات روزانه' }
+};
+
+var TREATY_TYPES = {
+  alliance:      { name:'اتحاد',         emoji:'🤝' },
+  peace:         { name:'صلح',           emoji:'☮️' },
+  ceasefire:     { name:'آتش‌بس',        emoji:'🕊️' },
+  trade:         { name:'پیمان تجاری',   emoji:'💱' },
+  defensePact:   { name:'پیمان دفاعی',   emoji:'🛡️' },
+  help:          { name:'درخواست کمک',   emoji:'🆘' },
+  sever:         { name:'قطع رابطه',     emoji:'✂️' },
+  enmity:        { name:'اعلام دشمنی',   emoji:'⚡' }
+};
+
+var EVENT_DEFS = [
+  { id:'drought',    name:'خشکسالی',         emoji:'🌵', days:2, mods:{food:-0.3},
+    desc:'تولید غذا برای ۲ روز ۳۰٪ کاهش می‌یابد.' },
+  { id:'flood',      name:'سیل',             emoji:'🌊', days:0, take:{food:0.1, wood:0.1},
+    desc:'۱۰٪ از غذا و چوب کشور تخریب می‌شود.' },
+  { id:'disease',    name:'بیماری حیوانات',  emoji:'🦠', days:0, health:-15,
+    desc:'سلامت همه حیوانات ۱۵ واحد کاهش می‌یابد.' },
+  { id:'storm',      name:'طوفان',           emoji:'🌪️', days:0, take:{gold:0.1},
+    desc:'خسارت طوفان: ۱۰٪ از طلای خزانه از بین می‌رود.' },
+  { id:'boom',       name:'رونق بازار',      emoji:'📈', days:2, mods:{gold:0.3},
+    desc:'تولید طلا برای ۲ روز ۳۰٪ افزایش می‌یابد.' },
+  { id:'celebration',name:'جشن ملی',         emoji:'🎉', days:2, mods:{all:0.1},
+    desc:'همه تولیدات برای ۲ روز ۱۰٪ افزایش می‌یابد.' },
+  { id:'goldmine',   name:'کشف معدن طلا',    emoji:'⭐', days:0, give:{gold:50},
+    desc:'۵۰ طلا به خزانه کشور افزوده شد.' },
+  { id:'migration',  name:'مهاجرت حیوانات',  emoji:'🦋', days:0, newAnimal:true,
+    desc:'یک حیوان جدید به جمع حیوانات کشور پیوست.' },
+  { id:'harvest',    name:'افزایش محصول',    emoji:'🌾', days:0, give:{food:40},
+    desc:'۴۰ غذا به خزانه کشور افزوده شد.' },
+  { id:'shortage',   name:'کمبود غذا',       emoji:'⚠️', days:0, take:{food:0.15},
+    desc:'۱۵٪ از ذخیره غذای کشور از بین رفت.' }
+];
+
+var CHALLENGE_TEMPLATES = [
+  { type:'train',       name:'آموزش دو حیوان',          target:2,  diff:'easy',   emoji:'🎓', reward:{food:20, gold:10} },
+  { type:'collectFood', name:'جمع‌آوری ۲۰ غذا',          target:20, diff:'easy',   emoji:'🌾', reward:{gold:15} },
+  { type:'buildAny',    name:'ساخت یک ساختمان',          target:1,  diff:'easy',   emoji:'🏗️', reward:{wood:25, gold:10} },
+  { type:'buildTower',  name:'ساخت یک برج دفاعی',        target:1,  diff:'medium', emoji:'🗼', reward:{wood:30, gold:20} },
+  { type:'trade',       name:'انجام یک معامله تجاری',    target:1,  diff:'easy',   emoji:'💱', reward:{gold:12} },
+  { type:'winOp',       name:'پیروزی در یک عملیات',      target:1,  diff:'medium', emoji:'🎯', reward:{food:15, gold:15} },
+  { type:'population',  name:'افزایش جمعیت',             target:5,  diff:'medium', emoji:'👨‍👩‍👧‍👦', reward:{food:25} },
+  { type:'produceGold', name:'تولید ۴۰ طلا',              target:40, diff:'hard',   emoji:'🪙', reward:{wood:20, gold:25} },
+  { type:'winWar',      name:'پیروزی در یک جنگ',          target:1,  diff:'special',emoji:'🏆', reward:{gold:50, food:50} },
+  { type:'capture',     name:'اسیر کردن یک حیوان',        target:1,  diff:'hard',   emoji:'⛓️', reward:{gold:30} },
+  { type:'collectWater',name:'جمع‌آوری ۲۵ آب',            target:25, diff:'easy',   emoji:'💧', reward:{food:15} },
+  { type:'train',       name:'آموزش یک حیوان',            target:1,  diff:'easy',   emoji:'📖', reward:{food:12, gold:8} }
+];
+
+var DIFF_NAMES = { easy:'آسان', medium:'متوسط', hard:'سخت', special:'ویژه' };
+
+/* ---------- ساخت وضعیت اولیه ---------- */
+function makeCountry(id, name, flag, color, emperorTitle){
+  return {
+    id:id, name:name, flag:flag, color:color, emperorTitle:emperorTitle,
+    population:100, territory:10,
+    treasury:{ food:200, water:200, wood:150, gold:300 },
+    animals:[], buildings:[],
+    positions:{ emperor:null, eco:null, war:null, dip:null, commander:null, spymaster:null, agri:null, build:null },
+    laws:[], history:[],
+    stats:{ wars:0, wins:0, losses:0, ops:0, opsSuccess:0, spoils:0, trained:0, trades:0, buildingsBuilt:0 },
+    effects:[], relations:{}, allies:[], enemies:[],
+    challenge:null, challengeHistory:[],
+    dailyOps:0, lastTaxDay:0, salariesPaidDay:0
+  };
+}
+
+var STARTER_ANIMALS = {
+  yasna: [
+    ['آرش','horse'],['شیردال','lion'],['رخش','horse'],['تیزپرواز','eagle'],['دلیر','wolf']
+  ],
+  samiyar: [
+    ['بهمن','bear'],['آذر','fox'],['سهند','elephant'],['گرگین','wolf'],['بالش','duck']
+  ],
+  radman: [
+    ['آراد','lion'],['رادمان','horse'],['کاوه','elephant'],['سپید','rabbit'],['شاهین','eagle']
+  ]
+};
+
+function makeAnimal(countryId, name, speciesId){
+  var sp = findSpecies(speciesId);
+  return {
+    id:uid(), name:name, speciesId:speciesId, countryId:countryId,
+    basePower:sp.basePower, currentPower:sp.basePower, health:100,
+    job:null, expLevel:1, training:null, isPrisoner:false, prisonerOf:null
+  };
+}
+
+function defaultState(){
+  var st = {
+    version:3, day:1,
+    species:copy(DEFAULT_SPECIES),
+    prices:{ food:2, water:1, wood:3 },
+    countries:{
+      yasna:  makeCountry('yasna','کشور یسنا','🦁','#2e7d4f','یسنا'),
+      samiyar:makeCountry('samiyar','کشور سامیار','🐺','#a33527','سامیار'),
+      radman: makeCountry('radman','کشور مشترک رادمان و آراد','🦅','#2c6fae','رادمان و آراد')
+    },
+    players:[
+      { id:'yasna',   name:'یسنا',          role:'player', country:'yasna' },
+      { id:'samiyar', name:'سامیار',        role:'player', country:'samiyar' },
+      { id:'radman',  name:'رادمان و آراد', role:'player', country:'radman' },
+      { id:'navid',   name:'نوید (مدیر کل)', role:'admin',  country:null }
+    ],
+    wars:[], pendingOps:[], opsLog:[], messages:[], proposals:[],
+    globalLaws:[], fines:[], eventsLog:[],
+    session:{ currentPlayer:'yasna', viewCountry:'yasna', adminAuthed:false },
+    settings:{ adminPassword:'navid123' },
+    lastSaved:null
+  };
+  for (var cid in STARTER_ANIMALS){
+    var list = STARTER_ANIMALS[cid];
+    for (var i=0;i<list.length;i++){
+      st.countries[cid].animals.push(makeAnimal(cid, list[i][0], list[i][1]));
+    }
+    st.countries[cid].positions.emperor = st.countries[cid].animals[0].id;
+  }
+  st.countries.yasna.relations  = { yasna:0, samiyar:-10, radman:5 };
+  st.countries.samiyar.relations= { yasna:-10, samiyar:0, radman:0 };
+  st.countries.radman.relations = { yasna:5, samiyar:0, radman:0 };
+  return st;
+}
+
+/* ---------- ذخیره‌سازی ---------- */
+var SAVE_KEY = 'animalNationsSave_v3';
+var state = null;
+
+function saveState(){
+  try{
+    if(state){ state.lastSaved = Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+    var d = $('#save-dot'); if(d) d.classList.remove('dirty');
+    return true;
+  }catch(e){
+    toast('خطا در ذخیره‌سازی اطلاعات','error');
+    return false;
+  }
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    var s = JSON.parse(raw);
+    if(!s || !s.countries || !s.countries.yasna) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function exportGame(){
+  saveState();
+  var data = JSON.stringify(state, null, 2);
+  try{
+    var blob = new Blob([data], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'animal-nations-backup-day'+state.day+'.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+    toast('فایل پشتیبان ساخته شد','success');
+  }catch(e){
+    openModal('پشتیبان‌گیری', '<p>مرورگر شما از دانلود خودکار پشتیبانی نمی‌کند. متن زیر را کپی و در فایل ذخیره کنید:</p>'+
+      '<textarea style="min-height:160px; font-size:.7rem; direction:ltr">'+esc(data)+'</textarea>');
+  }
+}
+function importGame(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var s = JSON.parse(reader.result);
+      if(!s || !s.countries || !s.countries.yasna) throw new Error('bad');
+      confirmAction('آیا از جایگزینی کامل اطلاعات بازی با فایل پشتیبان مطمئن هستید؟', function(){
+        state = s; saveState(); render(); toast('پشتیبان با موفقیت بازیابی شد','success');
+      });
+    }catch(e){
+      toast('فایل پشتیبان نامعتبر است','error');
+    }
+  };
+  reader.readAsText(file);
+}
+function resetGame(){
+  confirmAction('⚠️ با بازنشانی، تمام اطلاعات بازی برای همیشه حذف می‌شود. آیا مطمئن هستید؟', function(){
+    confirmAction('تأیید نهایی: واقعاً می‌خواهید بازی از اول شروع شود؟', function(){
+      var pw = state.settings.adminPassword;
+      state = defaultState();
+      state.settings.adminPassword = pw;
+      saveState(); render(); toast('بازی بازنشانی شد','success');
+    });
+  });
+}
+
+/* ---------- دسترسی به داده‌ها ---------- */
+function getCountry(id){ return state.countries[id] || null; }
+function currentCountry(){
+  var p = null;
+  for(var i=0;i<state.players.length;i++) if(state.players[i].id===state.session.currentPlayer) p = state.players[i];
+  if(!p) p = state.players[0];
+  var cid = p.country || state.session.viewCountry || 'yasna';
+  return getCountry(cid);
+}
+function currentCountryId(){ var c = currentCountry(); return c ? c.id : 'yasna'; }
+function isAdmin(){ return state.session.currentPlayer==='navid' && state.session.adminAuthed===true; }
+function findSpecies(id){
+  var list = (state && state.species) ? state.species : DEFAULT_SPECIES;
+  for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i];
+  return DEFAULT_SPECIES[0];
+}
+function findAnimal(id){
+  for(var cid in state.countries){
+    var list = state.countries[cid].animals;
+    for(var i=0;i<list.length;i++) if(list[i].id===id) return { animal:list[i], country:state.countries[cid] };
+  }
+  return null;
+}
+function logHistory(c, type, text){
+  if(!c) return;
+  c.history.unshift({ day:state.day, type:type, text:text });
+  if(c.history.length > 300) c.history.length = 300;
+}
+function logGlobal(type, text){
+  for(var cid in state.countries){
+    /* رویدادهای مهم جهانی در تاریخچه همه کشورها ثبت می‌شود */
+    if(type==='world') logHistory(state.countries[cid], 'world', text);
+  }
+}
+
+/* ---------- منابع ---------- */
+function addRes(c, key, amt){
+  if(!c || amt===0) return;
+  amt = Math.round(amt);
+  if(amt>0){ c.treasury[key] = (c.treasury[key]||0) + amt; }
+  else {
+    c.treasury[key] = Math.max(0, (c.treasury[key]||0) + amt);
+  }
+}
+function payRes(c, costs){
+  if(!canPay(c, costs)) return false;
+  for(var k in costs) addRes(c, k, -costs[k]);
+  return true;
+}
+function canPay(c, costs){
+  for(var k in costs){ if((c.treasury[k]||0) < costs[k]) return false; }
+  return true;
+}
+function takeFraction(c, key, frac){
+  var amt = Math.floor((c.treasury[key]||0) * frac);
+  addRes(c, key, -amt);
+  return amt;
+}
+function costsText(costs){
+  var parts = [];
+  var icons = { food:'🍖', water:'💧', wood:'🪵', gold:'🪙' };
+  for(var k in costs) parts.push((icons[k]||'')+' '+fmt(costs[k])+' '+({food:'غذا',water:'آب',wood:'چوب',gold:'طلا'}[k]||k));
+  return parts.join(' + ');
+}
+function rewardText(rw){
+  return costsText(rw);
+}
+/* =========================================================
+   منطق بازی – بخش ۱: حیوانات، آموزش، مشاغل، مقام‌ها
+   ========================================================= */
+
+function activeAnimals(c){
+  return c.animals.filter(function(a){ return !a.isPrisoner; });
+}
+function countJob(c, jobId){
+  return activeAnimals(c).filter(function(a){ return a.job===jobId; }).length;
+}
+function buildingCounts(c){
+  var counts = {};
+  for(var k in BUILDINGS) counts[k]=0;
+  for(var i=0;i<c.buildings.length;i++){
+    if(c.buildings[i].status==='active' && counts[c.buildings[i].type]!==undefined) counts[c.buildings[i].type]++;
+  }
+  return counts;
+}
+function posHolder(c, key){
+  var id = c.positions[key];
+  if(!id) return null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===id && !c.animals[i].isPrisoner) return c.animals[i];
+  return null;
+}
+function posSkill(c, key){
+  var a = posHolder(c, key);
+  if(!a) return 0;
+  return Math.floor((a.currentPower + a.expLevel*10) / 25);
+}
+function posOfAnimal(c, animalId){
+  for(var k in c.positions) if(c.positions[k]===animalId) return k;
+  return null;
+}
+
+function assignPosition(c, animalId, posKey){
+  if(!POSITIONS[posKey]) return toast('مقام نامعتبر است','error');
+  var found = null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===animalId) found = c.animals[i];
+  if(!found) return toast('حیوان یافت نشد','error');
+  if(found.isPrisoner) return toast('حیوان اسیر است و نمی‌تواند مقام بگیرد','error');
+  if(found.training) return toast('حیوان در حال آموزش است و نمی‌تواند مقام بگیرد','error');
+  var oldPos = posOfAnimal(c, animalId);
+  for(var k in c.positions) if(c.positions[k]===animalId) c.positions[k]=null;
+  c.positions[posKey] = animalId;
+  logHistory(c,'position','حیوان «'+found.name+'» به مقام «'+POSITIONS[posKey].name+'» منصوب شد.' + (oldPos && oldPos!==posKey ? ' (پیش از این: '+POSITIONS[oldPos].name+')' : ''));
+  saveState(); render();
+  toast('مقام با موفقیت ثبت شد','success');
+}
+function removePosition(c, posKey){
+  var a = posHolder(c, posKey);
+  c.positions[posKey] = null;
+  if(a) logHistory(c,'position','«'+a.name+'» از مقام «'+POSITIONS[posKey].name+'» برکنار شد.');
+  saveState(); render();
+}
+
+/* ---------- آموزش ---------- */
+function trainingPlan(c, jobId, speedKey){
+  var job = JOBS[jobId];
+  var sp = SPEEDS[speedKey] || SPEEDS.normal;
+  var days = job.baseDays;
+  if(sp.dayDiv) days = Math.ceil(days / sp.dayDiv);
+  else days = days - sp.dayReduce;
+  days = Math.max(1, days);
+  var bc = buildingCounts(c);
+  days = Math.max(1, Math.round(days * (1 - Math.min(0.3, bc.school*0.1))));
+  var costMult = sp.costMult;
+  if(hasLawEffect(c,'training')) costMult *= 0.85;
+  costMult *= (1 - Math.min(0.3, bc.barracks*0.1));
+  var food = Math.ceil(job.baseDays * job.foodPerDay * costMult);
+  var gold = Math.ceil(job.baseDays * job.goldPerDay * costMult);
+  return { days:days, food:food, gold:gold };
+}
+function canTrain(a, jobId){
+  var job = JOBS[jobId];
+  if(!job) return { ok:false, reason:'شغل نامعتبر است' };
+  if(a.isPrisoner) return { ok:false, reason:'حیوان اسیر است' };
+  if(a.training) return { ok:false, reason:'حیوان در حال آموزش است' };
+  if(a.job===jobId) return { ok:false, reason:'حیوان هم‌اکنون این شغل را دارد' };
+  if(a.health < 30) return { ok:false, reason:'سلامت حیوان کمتر از ۳۰ است و باید درمان شود' };
+  if(a.expLevel < job.minLevel) return { ok:false, reason:'سطح تجربه حداقل '+fa(job.minLevel)+' لازم است' };
+  if(a.currentPower < job.minPower) return { ok:false, reason:'قدرت فعلی حداقل '+fa(job.minPower)+' لازم است' };
+  return { ok:true, reason:'' };
+}
+function startTraining(c, animalId, jobId, speedKey){
+  var found = null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===animalId) found = c.animals[i];
+  if(!found) return toast('حیوان یافت نشد','error');
+  var chk = canTrain(found, jobId);
+  if(!chk.ok) return toast(chk.reason,'error');
+  var plan = trainingPlan(c, jobId, speedKey);
+  if(!canPay(c, {food:plan.food, gold:plan.gold})) return toast('منابع کافی برای آموزش نیست (هزینه: '+costsText({food:plan.food, gold:plan.gold})+')','error');
+  payRes(c, {food:plan.food, gold:plan.gold});
+  found.training = { job:jobId, daysLeft:plan.days, totalDays:plan.days, food:plan.food, gold:plan.gold, speed:speedKey };
+  logHistory(c,'training','آموزش «'+found.name+'» برای شغل «'+JOBS[jobId].name+'» آغاز شد ('+fa(plan.days)+' روز، هزینه '+costsText({food:plan.food, gold:plan.gold})+').');
+  saveState(); render();
+  toast('آموزش آغاز شد: '+JOBS[jobId].name+' — '+fa(plan.days)+' روز','success');
+}
+function cancelTraining(c, animalId){
+  var found = null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===animalId) found = c.animals[i];
+  if(!found || !found.training) return toast('آموزشی در جریان نیست','error');
+  var tr = found.training;
+  var refund = { food:Math.floor(tr.food*0.5), gold:Math.floor(tr.gold*0.5) };
+  addRes(c,'food',refund.food); addRes(c,'gold',refund.gold);
+  found.training = null;
+  logHistory(c,'training','آموزش «'+found.name+'» لغو شد و ۵۰٪ هزینه بازگردانده شد.');
+  saveState(); render();
+  toast('آموزش لغو شد؛ '+costsText(refund)+' بازگردانده شد','success');
+}
+function completeTraining(c, a){
+  var tr = a.training;
+  a.job = tr.job;
+  a.training = null;
+  a.expLevel += 1;
+  a.currentPower = Math.min(120, a.currentPower + 3);
+  c.stats.trained++;
+  logHistory(c,'training','آموزش «'+a.name+'» با موفقیت پایان یافت و اکنون «'+JOBS[tr.job].name+'» است (سطح تجربه '+fa(a.expLevel)+').');
+  addChallengeProgress(c,'train',1);
+}
+
+function healAnimal(c, animalId){
+  var found = null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===animalId) found = c.animals[i];
+  if(!found) return toast('حیوان یافت نشد','error');
+  if(found.health>=100) return toast('حیوان کاملاً سالم است','error');
+  var cost = { gold: Math.ceil((100-found.health)*0.6) };
+  if(!canPay(c,cost)) return toast('طلا کافی برای درمان نیست ('+costsText(cost)+')','error');
+  payRes(c,cost);
+  found.health = 100;
+  logHistory(c,'animal','حیوان «'+found.name+'» درمان شد ('+costsText(cost)+').');
+  saveState(); render();
+  toast('حیوان درمان شد','success');
+}
+
+function addAnimalTo(c, name, speciesId, silent){
+  var sp = findSpecies(speciesId);
+  var a = makeAnimal(c.id, name, speciesId);
+  a.basePower = sp.basePower; a.currentPower = sp.basePower;
+  c.animals.push(a);
+  if(!silent) logHistory(c,'animal','حیوان جدید «'+name+'» ('+sp.name+') به کشور پیوست.');
+  return a;
+}
+
+/* =========================================================
+   منطق بازی – بخش ۲: اقتصاد
+   ========================================================= */
+function hasLawEffect(c, eff){
+  var i;
+  if(c) for(i=0;i<c.laws.length;i++) if(c.laws[i].status==='active' && c.laws[i].effect===eff) return true;
+  for(i=0;i<state.globalLaws.length;i++) if(state.globalLaws[i].status==='active' && state.globalLaws[i].effect===eff) return true;
+  return false;
+}
+function effectMods(c){
+  var m = { food:1, water:1, wood:1, gold:1 };
+  for(var i=0;i<c.effects.length;i++){
+    var e = c.effects[i];
+    if(!e.mods) continue;
+    if(e.mods.all!==undefined){ m.food*=(1+e.mods.all); m.water*=(1+e.mods.all); m.wood*=(1+e.mods.all); m.gold*=(1+e.mods.all); }
+    if(e.mods.food!==undefined) m.food*=(1+e.mods.food);
+    if(e.mods.water!==undefined) m.water*=(1+e.mods.water);
+    if(e.mods.wood!==undefined) m.wood*=(1+e.mods.wood);
+    if(e.mods.gold!==undefined) m.gold*=(1+e.mods.gold);
+  }
+  return m;
+}
+function production(c){
+  var bc = buildingCounts(c);
+  var farmers = countJob(c,'farmer'), miners = countJob(c,'miner'), merchants = countJob(c,'merchant');
+  var agri = posSkill(c,'agri'), eco = posSkill(c,'eco'), emperor = posSkill(c,'emperor');
+  var food = 10 + bc.farm*10 + farmers*5;
+  var water = 8 + bc.farm*2 + Math.floor(c.population*0.08);
+  var wood = 5 + bc.mine*3 + miners*3;
+  var gold = 5 + bc.mine*5 + bc.market*3 + merchants*4;
+  food *= (1 + agri*0.04);
+  water *= (1 + agri*0.02);
+  var ecoM = 1 + eco*0.02;
+  food*=ecoM; water*=ecoM; wood*=ecoM; gold*=ecoM;
+  var wh = 1 + Math.min(0.25, bc.warehouse*0.05);
+  food*=wh; water*=wh; wood*=wh; gold*=wh;
+  gold *= (1 + emperor*0.01);
+  if(hasLawEffect(c,'production')){ food*=1.1; water*=1.1; wood*=1.1; gold*=1.1; }
+  if(hasLawEffect(c,'tax')){ gold*=1.15; food*=0.95; }
+  var m = effectMods(c);
+  food*=m.food; water*=m.water; wood*=m.wood; gold*=m.gold;
+  return { food:Math.round(food), water:Math.round(water), wood:Math.round(wood), gold:Math.round(gold) };
+}
+function salaryEstimate(c){
+  var holders = 0;
+  for(var k in c.positions) if(posHolder(c,k)) holders++;
+  var employed = 0;
+  for(var i=0;i<c.animals.length;i++) if(!c.animals[i].isPrisoner && c.animals[i].job) employed++;
+  return holders*3 + employed*1;
+}
+function paySalaries(c, silent){
+  var s = salaryEstimate(c);
+  if(s<=0) return 0;
+  var paid = Math.min(s, c.treasury.gold);
+  addRes(c,'gold',-paid);
+  c.salariesPaidDay = state.day;
+  if(!silent){
+    if(paid<s) logHistory(c,'economy','پرداخت حقوق ناقص ماند: '+fa(paid)+' از '+fa(s)+' طلا (خزانه کافی نبود).');
+    else logHistory(c,'economy','حقوق روزانه پرداخت شد: '+fa(paid)+' طلا.');
+  }
+  return paid;
+}
+function collectTax(c){
+  if(c.lastTaxDay===state.day) return toast('مالیات امروز قبلاً دریافت شده است','error');
+  var bonus = hasLawEffect(c,'tax') ? 1.15 : 1;
+  var eco = posSkill(c,'eco');
+  var amt = Math.floor(c.population * 0.45 * bonus * (1+eco*0.02));
+  addRes(c,'gold',amt);
+  c.lastTaxDay = state.day;
+  logHistory(c,'economy','مالیات روزانه دریافت شد: '+fa(amt)+' طلا.');
+  addChallengeProgress(c,'produceGold',amt);
+  saveState(); render();
+  toast('مالیات دریافت شد: '+fmt(amt)+' طلا','success');
+}
+function buyResource(c, key, amount){
+  amount = Math.floor(Number(amount));
+  if(!(amount>0)) return toast('مقدار نامعتبر است','error');
+  var price = state.prices[key]||1;
+  var fee = 1;
+  if(hasLawEffect(c,'trade')) fee *= 0.8;
+  var bc = buildingCounts(c);
+  fee *= (1 - Math.min(0.3, bc.market*0.1));
+  var cost = Math.ceil(amount * price * fee);
+  if(!canPay(c,{gold:cost})) return toast('طلا کافی نیست (هزینه: '+fmt(cost)+' طلا)','error');
+  payRes(c,{gold:cost});
+  addRes(c,key,amount);
+  logHistory(c,'economy','خرید '+fmt(amount)+' واحد '+({food:'غذا',water:'آب',wood:'چوب'}[key]||key)+' به مبلغ '+fmt(cost)+' طلا.');
+  addChallengeProgress(c,'trade',1);
+  saveState(); render();
+  toast('خرید انجام شد','success');
+}
+function sellResource(c, key, amount){
+  amount = Math.floor(Number(amount));
+  if(!(amount>0)) return toast('مقدار نامعتبر است','error');
+  if((c.treasury[key]||0) < amount) return toast('مقدار کافی در خزانه نیست','error');
+  var price = state.prices[key]||1;
+  var merchants = countJob(c,'merchant');
+  var rate = 0.7 + Math.min(0.15, merchants*0.03);
+  if(hasLawEffect(c,'trade')) rate = Math.min(0.95, rate+0.1);
+  var income = Math.floor(amount * price * rate);
+  addRes(c,key,-amount);
+  addRes(c,'gold',income);
+  logHistory(c,'economy','فروش '+fmt(amount)+' واحد '+({food:'غذا',water:'آب',wood:'چوب'}[key]||key)+' به مبلغ '+fmt(income)+' طلا.');
+  addChallengeProgress(c,'trade',1);
+  saveState(); render();
+  toast('فروش انجام شد: '+fmt(income)+' طلا','success');
+}
+function barter(fromId, toId, give, receive){
+  var from = getCountry(fromId), to = getCountry(toId);
+  if(!from || !to) return toast('کشور نامعتبر است','error');
+  if(from.id===to.id) return toast('مبادله با خود کشور ممکن نیست','error');
+  if(!canPay(from, give)) return toast('منابع کافی در خزانه شما نیست','error');
+  if(!canPay(to, receive)) return toast('منابع کافی در خزانه کشور مقصد نیست','error');
+  var feeRate = 0.05;
+  if(hasLawEffect(from,'trade')) feeRate *= 0.5;
+  var merchants = countJob(from,'merchant');
+  feeRate = Math.max(0, feeRate - merchants*0.005);
+  payRes(from, give); payRes(to, receive);
+  var given = {};
+  for(var k in give){
+    var fee = Math.ceil(give[k]*feeRate);
+    var net = give[k]-fee;
+    given[k] = net;
+    addRes(to, k, net);
+  }
+  for(var k2 in receive) addRes(from, k2, receive[k2]);
+  from.stats.trades++; to.stats.trades++;
+  logHistory(from,'economy','مبادله تجاری با '+to.name+': پرداخت '+costsText(give)+' (پس از کارمزد: '+costsText(given)+') و دریافت '+costsText(receive)+'.');
+  logHistory(to,'economy','مبادله تجاری با '+from.name+': دریافت '+costsText(given)+' و پرداخت '+costsText(receive)+'.');
+  addChallengeProgress(from,'trade',1); addChallengeProgress(to,'trade',1);
+  saveState(); render();
+  toast('مبادله تجاری با موفقیت انجام شد','success');
+}
+
+/* =========================================================
+   منطق بازی – بخش ۳: ساختمان‌ها
+   ========================================================= */
+function buildingCost(c, type){
+  var b = BUILDINGS[type];
+  var costs = { wood:b.cost.wood, gold:b.cost.gold };
+  var bs = posSkill(c,'build');
+  costs.wood = Math.ceil(costs.wood * (1 - Math.min(0.3, bs*0.03)));
+  costs.gold = Math.ceil(costs.gold * (1 - Math.min(0.3, bs*0.03)));
+  return costs;
+}
+function buildingDays(c, type){
+  var b = BUILDINGS[type];
+  var bs = posSkill(c,'build');
+  var engineers = countJob(c,'engineer');
+  var days = b.days;
+  days = days * (1 - Math.min(0.3, bs*0.02)) * (1 - Math.min(0.2, engineers*0.05));
+  return Math.max(1, Math.round(days));
+}
+function startBuilding(c, type){
+  if(!BUILDINGS[type]) return toast('ساختمان نامعتبر است','error');
+  var costs = buildingCost(c, type);
+  if(!canPay(c,costs)) return toast('منابع کافی نیست ('+costsText(costs)+')','error');
+  payRes(c,costs);
+  var days = buildingDays(c, type);
+  c.buildings.push({ id:uid(), type:type, status:'building', daysLeft:days, totalDays:days, builtDay:state.day });
+  logHistory(c,'building','ساخت «'+BUILDINGS[type].name+'» آغاز شد ('+fa(days)+' روز، هزینه '+costsText(costs)+').');
+  saveState(); render();
+  toast('ساخت '+BUILDINGS[type].name+' آغاز شد','success');
+}
+
+/* =========================================================
+   منطق بازی – بخش ۴: جنگ
+   ========================================================= */
+function calcAttack(c){
+  var warriors = countJob(c,'warrior');
+  var score = warriors * 2;
+  var cmd = posSkill(c,'commander'), war = posSkill(c,'war');
+  score += cmd*5 + war*4;
+  score += Math.floor(c.treasury.food/5) + Math.floor(c.treasury.gold/5);
+  if(hasLawEffect(c,'production')) score = Math.round(score*1.05);
+  score += Math.floor(c.territory*0.5);
+  return score;
+}
+function calcDefense(c){
+  var bc = buildingCounts(c);
+  var guards = countJob(c,'guard');
+  var score = guards*3 + bc.castle*5 + bc.tower*3;
+  var cmd = posSkill(c,'commander'), war = posSkill(c,'war');
+  score += Math.floor((cmd*5 + war*4)/2);
+  score += Math.floor(c.treasury.food/5) + Math.floor(c.treasury.gold/5);
+  if(hasLawEffect(c,'defense')) score = Math.round(score*1.1);
+  score += Math.floor(c.territory*0.5);
+  return score;
+}
+function declareWar(attackerId, defenderId, type){
+  var A = getCountry(attackerId), D = getCountry(defenderId);
+  if(!A || !D) return toast('کشور نامعتبر است','error');
+  if(A.id===D.id) return toast('کشور نمی‌تواند به خودش حمله کند','error');
+  if(!WAR_TYPES[type]) return toast('نوع جنگ نامعتبر است','error');
+  for(var i=0;i<state.wars.length;i++){
+    var w = state.wars[i];
+    if(w.status==='declared' && ((w.attacker===A.id&&w.defender===D.id)||(w.attacker===D.id&&w.defender===A.id)))
+      return toast('پیش از این جنگی میان این دو کشور اعلام شده و هنوز اجرا نشده است','error');
+  }
+  var war = { id:uid(), day:state.day, attacker:A.id, defender:D.id, type:type, status:'declared', result:null };
+  state.wars.push(war);
+  changeRelation(A.id, D.id, -25);
+  if(A.enemies.indexOf(D.id)<0) A.enemies.push(D.id);
+  if(D.enemies.indexOf(A.id)<0) D.enemies.push(A.id);
+  var ai = A.allies.indexOf(D.id); if(ai>=0) A.allies.splice(ai,1);
+  var di = D.allies.indexOf(A.id); if(di>=0) D.allies.splice(di,1);
+  logHistory(A,'war','به «'+D.name+'» اعلام جنگ کرد ('+WAR_TYPES[type].name+').');
+  logHistory(D,'war','«'+A.name+'» به کشور ما اعلام جنگ کرد ('+WAR_TYPES[type].name+').');
+  saveState(); render();
+  toast('جنگ اعلام شد. از بخش جنگ می‌توانید نبرد را اجرا کنید','success');
+  return war;
+}
+function executeWar(warId){
+  var w = null;
+  for(var i=0;i<state.wars.length;i++) if(state.wars[i].id===warId) w = state.wars[i];
+  if(!w) return toast('جنگ یافت نشد','error');
+  if(w.status!=='declared') return toast('این جنگ قبلاً اجرا شده است','error');
+  var A = getCountry(w.attacker), D = getCountry(w.defender);
+  var atk = calcAttack(A), def = calcDefense(D);
+  if(w.type==='defensive') def = Math.round(def*1.25);
+  if(w.type==='territory') atk = Math.round(atk*1.05);
+  if(w.type==='resource') atk = Math.round(atk*1.03);
+  var atkRoll = Math.round(atk * (0.9 + Math.random()*0.2));
+  var defRoll = Math.round(def * (0.9 + Math.random()*0.2));
+  var attackerWins = atkRoll > defRoll;
+  var winner = attackerWins ? A : D;
+  var loser  = attackerWins ? D : A;
+  var spoils = { text:'', resources:{}, prisoners:0, territory:0, gold:0 };
+  if(attackerWins){
+    if(w.type==='resource'){
+      var res = { food:takeFraction(D,'food',0.18), water:takeFraction(D,'water',0.18), wood:takeFraction(D,'wood',0.18), gold:takeFraction(D,'gold',0.18) };
+      for(var k in res){ addRes(A,k,res[k]); spoils.resources[k]=res[k]; }
+      spoils.text = costSummary(res)+' غنیمت منابع';
+    } else if(w.type==='capture'){
+      var pool = activeAnimals(D);
+      var n = Math.min(pool.length, rnd(1,3));
+      for(var j=0;j<n;j++){
+        var victim = pool[Math.floor(Math.random()*pool.length)];
+        captureAnimal(victim, A.id);
+        pool = activeAnimals(D);
+        spoils.prisoners++;
+      }
+      spoils.text = fa(spoils.prisoners)+' حیوان اسیر شد';
+    } else if(w.type==='reparations'){
+      var goldAmt = takeFraction(D,'gold',0.2), foodAmt = takeFraction(D,'food',0.15);
+      addRes(A,'gold',goldAmt); addRes(A,'food',foodAmt);
+      spoils.gold = goldAmt; spoils.resources = { gold:goldAmt, food:foodAmt };
+      spoils.text = 'غرامت '+fmt(goldAmt)+' طلا و '+fmt(foodAmt)+' غذا';
+    } else if(w.type==='territory'){
+      var t = Math.min(D.territory, rnd(1,3));
+      D.territory -= t; A.territory += t; spoils.territory = t;
+      spoils.text = fa(t)+' واحد قلمرو تصاحب شد';
+    } else {
+      var r2 = { gold:takeFraction(D,'gold',0.1), food:takeFraction(D,'food',0.1) };
+      addRes(A,'gold',r2.gold); addRes(A,'food',r2.food);
+      spoils.resources = r2; spoils.text = costSummary(r2)+' غنیمت';
+    }
+  } else {
+    if(w.type==='defensive' || w.type==='reparations'){
+      var comp = Math.min(A.treasury.gold, 15);
+      addRes(A,'gold',-comp); addRes(D,'gold',comp);
+      spoils.text = 'جبران خسارت '+fmt(comp)+' طلا به کشور مدافع';
+      spoils.gold = comp;
+    } else {
+      spoils.text = 'بدون غنیمت؛ مدافع پیروز شد';
+    }
+  }
+  var totalSpoils = 0;
+  for(var kk in spoils.resources) totalSpoils += spoils.resources[kk]||0;
+  totalSpoils += spoils.gold||0;
+  winner.stats.spoils += totalSpoils;
+  A.stats.wars++; D.stats.wars++;
+  winner.stats.wins++; loser.stats.losses++;
+  w.status = 'finished';
+  w.result = { atk:atk, def:def, atkRoll:atkRoll, defRoll:defRoll, winner:winner.id, loser:loser.id, spoils:spoils, day:state.day };
+  logHistory(winner,'war','پیروزی در جنگ با «'+loser.name+'» ('+WAR_TYPES[w.type].name+'). قدرت حمله '+fmt(atkRoll)+' در برابر دفاع '+fmt(defRoll)+'. غنیمت: '+spoils.text+'.');
+  logHistory(loser,'war','شکست در جنگ با «'+winner.name+'» ('+WAR_TYPES[w.type].name+'). قدرت '+fmt(atkRoll)+' در برابر '+fmt(defRoll)+'.');
+  addChallengeProgress(winner,'winWar',1);
+  saveState(); render();
+  return w;
+}
+function costSummary(res){
+  var parts=[];
+  var names={food:'غذا',water:'آب',wood:'چوب',gold:'طلا'};
+  for(var k in res) if(res[k]>0) parts.push(fmt(res[k])+' '+names[k]);
+  return parts.length? parts.join('، ') : 'هیچ';
+}
+
+/* =========================================================
+   منطق بازی – بخش ۵: عملیات
+   ========================================================= */
+function opSuccessChance(c, t, opKey){
+  var op = OPS[opKey];
+  var p = op.baseChance;
+  p += posSkill(c,'spymaster')*3 + countJob(c,'spy')*5;
+  p += Math.min(15, buildingCounts(c).spycenter*8);
+  if(t){
+    p -= buildingCounts(t).spycenter*5;
+    p -= buildingCounts(t).tower*1.5;
+    if(hasLawEffect(t,'defense')) p -= 5;
+    p += Math.min(10, countJob(t,'guard')*1);
+  }
+  return Math.round(clamp(p,5,95));
+}
+function startOperation(c, targetId, opKey){
+  var op = OPS[opKey];
+  if(!op) return toast('عملیات نامعتبر است','error');
+  var t = getCountry(targetId);
+  if(!t) return toast('کشور هدف نامعتبر است','error');
+  if(t.id===c.id && opKey!=='caravan') return toast('عملیات علیه خود کشور ممکن نیست','error');
+  if(c.dailyOps >= 3) return toast('سقف عملیات روزانه (۳ مورد) پر شده است','error');
+  if(!canPay(c, op.cost)) return toast('منابع کافی نیست ('+costsText(op.cost)+')','error');
+  payRes(c, op.cost);
+  c.dailyOps++;
+  state.pendingOps.push({ id:uid(), by:c.id, target:t.id, type:opKey, startDay:state.day, resolveDay:state.day+op.days });
+  logHistory(c,'ops','عملیات «'+op.name+'» علیه «'+t.name+'» آغاز شد. نتیجه در روز '+fa(state.day+op.days)+' اعلام می‌شود.');
+  saveState(); render();
+  toast('عملیات آغاز شد و در روز '+fmt(state.day+op.days)+' اجرا می‌شود','success');
+}
+function resolveOperation(p){
+  var c = getCountry(p.by), t = getCountry(p.target);
+  var op = OPS[p.type];
+  var success = chance(opSuccessChance(c, t, p.type));
+  var detail = '';
+  if(success){
+    c.stats.opsSuccess++;
+    if(p.type==='spy'){
+      var steal = Math.min(t.treasury.gold, 12 + rnd(0,10));
+      addRes(t,'gold',-steal); addRes(c,'gold',steal);
+      detail = 'اطلاعات کامل «'+t.name+'» به دست آمد و '+fmt(steal)+' طلا به غنیمت گرفته شد.';
+      c.intel = c.intel || {}; c.intel[t.id] = 3;
+    } else if(p.type==='ambush'){
+      var pool = activeAnimals(t);
+      if(pool.length){
+        var victim = pool[Math.floor(Math.random()*pool.length)];
+        captureAnimal(victim, c.id);
+        detail = 'در کمین، حیوان «'+victim.name+'» اسیر شد.';
+        addChallengeProgress(c,'capture',1);
+      } else detail = 'کمین موفق بود اما حیوانی برای اسیر شدن یافت نشد.';
+    } else if(p.type==='sabotage'){
+      var lost = { gold:takeFraction(t,'gold',0.12), wood:takeFraction(t,'wood',0.1) };
+      detail = 'خرابکاری موفق: '+costSummary(lost)+' از ذخایر دشمن نابود شد.';
+      t.effects.push({ id:'sabotage', name:'آسیب خرابکاری', daysLeft:2, mods:{}, desc:'دفاع کشور ۲ روز تضعیف شده است.', defenseDebuff:true });
+    } else if(p.type==='raid'){
+      var loot = { food:takeFraction(t,'food',0.15), gold:takeFraction(t,'gold',0.12) };
+      addRes(c,'food',loot.food); addRes(c,'gold',loot.gold);
+      detail = 'یورش موفق: '+costSummary(loot)+' غنیمت به خزانه افزوده شد.';
+    } else if(p.type==='rescue'){
+      var rescued = null;
+      for(var i=0;i<c.animals.length;i++) if(c.animals[i].isPrisoner && c.animals[i].prisonerOf===t.id){ rescued = c.animals[i]; break; }
+      if(rescued){
+        freeAnimal(rescued);
+        detail = 'حیوان «'+rescued.name+'» با موفقیت نجات یافت.';
+      } else detail = 'عملیات موفق بود اما اسیری از این کشور در اختیار دشمن نبود.';
+    } else if(p.type==='recon'){
+      detail = 'اطلاعات ارتش «'+t.name+'» فاش شد: حمله '+fmt(calcAttack(t))+' | دفاع '+fmt(calcDefense(t))+'.';
+      c.intel = c.intel || {}; c.intel[t.id] = 3;
+    } else if(p.type==='caravan'){
+      var gain = { food:15+rnd(0,15), gold:10+rnd(0,12) };
+      addRes(c,'food',gain.food); addRes(c,'gold',gain.gold);
+      detail = 'کاروان تجاری سالم رسید: '+costSummary(gain)+' سود.';
+    }
+    addChallengeProgress(c,'winOp',1);
+  } else {
+    if(p.type==='raid' || p.type==='ambush'){
+      var loss = { food:8+rnd(0,7) };
+      addRes(c,'food',-loss.food);
+      detail = 'عملیات شکست خورد و '+costSummary(loss)+' از دست رفت.';
+    } else if(p.type==='sabotage' || p.type==='spy'){
+      var l2 = takeFraction(c,'gold',0.06);
+      detail = 'عملیات شکست خورد و '+fmt(l2)+' طلا هزینه لو رفتن شد.';
+    } else {
+      detail = 'عملیات شکست خورد؛ نتیجه‌ای حاصل نشد.';
+    }
+  }
+  c.stats.ops++;
+  state.opsLog.unshift({ id:uid(), day:state.day, by:c.id, target:t.id, type:p.type, success:success, detail:detail });
+  logHistory(c,'ops','عملیات «'+op.name+'» علیه «'+t.name+'»: '+(success?'موفق ✔':'ناموفق ✘')+'. '+detail);
+  logHistory(t,'ops','عملیات «'+op.name+'» از سوی «'+c.name+'» علیه کشور ما: '+(success?'موفق بود':'خنثی شد')+'.');
+}
+function captureAnimal(a, byCountryId){
+  a.isPrisoner = true;
+  a.prisonerOf = byCountryId;
+  a.training = null;
+  var captor = getCountry(byCountryId);
+  var owner = getCountry(a.countryId);
+  if(owner){
+    for(var k in owner.positions) if(owner.positions[k]===a.id) owner.positions[k]=null;
+    logHistory(owner,'prison','حیوان «'+a.name+'» به اسارت «'+captor.name+'» درآمد.');
+  }
+  if(captor) logHistory(captor,'prison','حیوان «'+a.name+'» از «'+(owner?owner.name:'دشمن')+'» اسیر شد.');
+  addChallengeProgress(captor,'capture',1);
+}
+function freeAnimal(a){
+  a.isPrisoner = false;
+  a.prisonerOf = null;
+}
+function prisonersOf(c){
+  var res = [];
+  for(var cid in state.countries){
+    var list = state.countries[cid].animals;
+    for(var i=0;i<list.length;i++) if(list[i].isPrisoner && list[i].prisonerOf===c.id) res.push(list[i]);
+  }
+  return res;
+}
+function myCapturedAnimals(c){
+  return c.animals.filter(function(a){ return a.isPrisoner; });
+}
+function freePrisoner(c, animalId){
+  var held = prisonersOf(c);
+  var a = null;
+  for(var i=0;i<held.length;i++) if(held[i].id===animalId) a = held[i];
+  if(!a) return toast('اسیر یافت نشد','error');
+  var owner = getCountry(a.countryId);
+  freeAnimal(a);
+  logHistory(c,'prison','اسیر «'+a.name+'» آزاد و به «'+owner.name+'» بازگردانده شد.');
+  logHistory(owner,'prison','اسیر «'+a.name+'» توسط «'+c.name+'» آزاد شد.');
+  saveState(); render();
+  toast('اسیر آزاد شد','success');
+}
+function payForRelease(c, animalId){
+  var held = prisonersOf(c);
+  var a = null;
+  for(var i=0;i<held.length;i++) if(held[i].id===animalId) a = held[i];
+  if(!a) return toast('اسیر یافت نشد','error');
+  var cost = { gold:25 + a.currentPower, food:15 };
+  var owner = getCountry(a.countryId);
+  if(!canPay(owner, cost)) return toast('کشور صاحب اسیر منابع کافی برای پرداخت آزادی ندارد','error');
+  payRes(owner, cost);
+  addRes(c,'gold',cost.gold); addRes(c,'food',cost.food);
+  freeAnimal(a);
+  logHistory(owner,'prison','برای آزادی «'+a.name+'» مبلغ '+costsText(cost)+' به «'+c.name+'» پرداخت شد.');
+  logHistory(c,'prison','در ازای آزادی «'+a.name+'» مبلغ '+costsText(cost)+' دریافت شد.');
+  saveState(); render();
+  toast('پرداخت انجام شد و اسیر آزاد شد','success');
+}
+function exchangePrisoners(myAnimalIds, theirAnimalIds){
+  var c = currentCountry();
+  var theirC = null;
+  var mine = [], theirs = [];
+  var i, j, a;
+  for(i=0;i<myAnimalIds.length;i++){
+    var found = findAnimal(myAnimalIds[i]);
+    if(found && found.animal.isPrisoner && found.animal.prisonerOf===c.id){ mine.push(found.animal); theirC = theirC || getCountry(found.animal.countryId); }
+  }
+  for(j=0;j<theirAnimalIds.length;j++){
+    var f2 = findAnimal(theirAnimalIds[j]);
+    if(f2 && f2.animal.isPrisoner && f2.animal.prisonerOf===theirC.id) theirs.push(f2.animal);
+  }
+  if(!mine.length || !theirs.length) return toast('برای مبادله باید از هر دو طرف حداقل یک اسیر انتخاب شود','error');
+  var n = Math.min(mine.length, theirs.length);
+  for(i=0;i<n;i++){
+    freeAnimal(mine[i]); freeAnimal(theirs[i]);
+    logHistory(c,'prison','مبادله اسیر: «'+mine[i].name+'» با «'+theirs[i].name+'» مبادله شد.');
+    logHistory(theirC,'prison','مبادله اسیر: «'+theirs[i].name+'» با «'+mine[i].name+'» مبادله شد.');
+  }
+  saveState(); render();
+  toast('مبادله '+fmt(n)+' اسیر انجام شد','success');
+}
+
+/* =========================================================
+   منطق بازی – بخش ۶: دیپلماسی و نامه‌ها
+   ========================================================= */
+function changeRelation(aId, bId, delta){
+  var A = getCountry(aId), B = getCountry(bId);
+  if(!A||!B) return;
+  A.relations[bId] = clamp((A.relations[bId]||0)+delta, -100, 100);
+  B.relations[aId] = clamp((B.relations[aId]||0)+delta, -100, 100);
+}
+function proposeTreaty(fromId, toId, type, text){
+  var F = getCountry(fromId), T = getCountry(toId);
+  if(!F||!T) return toast('کشور نامعتبر است','error');
+  if(F.id===T.id) return toast('امکان پیمان با خود کشور نیست','error');
+  if(!TREATY_TYPES[type]) return toast('نوع پیمان نامعتبر است','error');
+  for(var i=0;i<state.proposals.length;i++){
+    var p = state.proposals[i];
+    if(p.status==='pending' && p.from===F.id && p.to===T.id && p.type===type)
+      return toast('پیشنهاد مشابهی در انتظار پاسخ است','error');
+  }
+  state.proposals.push({ id:uid(), from:F.id, to:T.id, type:type, text:text||'', status:'pending', day:state.day });
+  logHistory(F,'dip','پیشنهاد «'+TREATY_TYPES[type].name+'» به «'+T.name+'» ارسال شد.');
+  logHistory(T,'dip','پیشنهاد «'+TREATY_TYPES[type].name+'» از «'+F.name+'» دریافت شد.');
+  saveState(); render();
+  toast('پیشنهاد ارسال شد','success');
+}
+function acceptProposal(id){
+  var p = null;
+  for(var i=0;i<state.proposals.length;i++) if(state.proposals[i].id===id) p = state.proposals[i];
+  if(!p || p.status!=='pending') return toast('پیشنهاد یافت نشد','error');
+  var F = getCountry(p.from), T = getCountry(p.to);
+  p.status = 'accepted'; p.resolvedDay = state.day;
+  if(p.type==='alliance'){
+    if(F.allies.indexOf(T.id)<0) F.allies.push(T.id);
+    if(T.allies.indexOf(F.id)<0) T.allies.push(F.id);
+    changeRelation(F.id,T.id,30);
+  } else if(p.type==='peace' || p.type==='ceasefire'){
+    var ei1 = F.enemies.indexOf(T.id); if(ei1>=0) F.enemies.splice(ei1,1);
+    var ei2 = T.enemies.indexOf(F.id); if(ei2>=0) T.enemies.splice(ei2,1);
+    changeRelation(F.id,T.id,20);
+  } else if(p.type==='trade'){
+    changeRelation(F.id,T.id,10);
+  } else if(p.type==='defensePact'){
+    if(F.allies.indexOf(T.id)<0) F.allies.push(T.id);
+    if(T.allies.indexOf(F.id)<0) T.allies.push(F.id);
+    changeRelation(F.id,T.id,25);
+  } else if(p.type==='help'){
+    var help = { food:20, gold:15 };
+    if(canPay(T,help)){ payRes(T,help); addRes(F,'food',help.food); addRes(F,'gold',help.gold); }
+    changeRelation(F.id,T.id,10);
+  } else if(p.type==='sever'){
+    changeRelation(F.id,T.id,-30);
+  } else if(p.type==='enmity'){
+    changeRelation(F.id,T.id,-40);
+    if(F.enemies.indexOf(T.id)<0) F.enemies.push(T.id);
+    if(T.enemies.indexOf(F.id)<0) T.enemies.push(F.id);
+    var ai = F.allies.indexOf(T.id); if(ai>=0) F.allies.splice(ai,1);
+    var aj = T.allies.indexOf(F.id); if(aj>=0) T.allies.splice(aj,1);
+  }
+  logHistory(F,'dip','پیشنهاد «'+TREATY_TYPES[p.type].name+'» به «'+T.name+'» پذیرفته شد.');
+  logHistory(T,'dip','پیشنهاد «'+TREATY_TYPES[p.type].name+'» از «'+F.name+'» پذیرفته شد.');
+  saveState(); render();
+  toast('پیشنهاد پذیرفته شد','success');
+}
+function rejectProposal(id){
+  var p = null;
+  for(var i=0;i<state.proposals.length;i++) if(state.proposals[i].id===id) p = state.proposals[i];
+  if(!p || p.status!=='pending') return toast('پیشنهاد یافت نشد','error');
+  p.status = 'rejected'; p.resolvedDay = state.day;
+  var F = getCountry(p.from), T = getCountry(p.to);
+  logHistory(F,'dip','پیشنهاد «'+TREATY_TYPES[p.type].name+'» به «'+T.name+'» رد شد.');
+  logHistory(T,'dip','پیشنهاد «'+TREATY_TYPES[p.type].name+'» از «'+F.name+'» رد شد.');
+  saveState(); render();
+  toast('پیشنهاد رد شد','info');
+}
+function sendLetter(fromId, toId, animalId, text){
+  var F = getCountry(fromId), T = getCountry(toId);
+  var found = findAnimal(animalId);
+  if(!found) return toast('نامه‌رسان یافت نشد','error');
+  var a = found.animal;
+  if(a.job!=='messenger') return toast('این حیوان شغل نامه‌رسانی ندارد','error');
+  if(a.isPrisoner) return toast('این حیوان اسیر است','error');
+  if(!text || !text.trim()) return toast('متن نامه خالی است','error');
+  state.messages.unshift({ id:uid(), day:state.day, from:F.id, to:T.id, messengerName:a.name, text:text.trim(), immunity:true });
+  logHistory(F,'dip','نامه‌ای از طریق نامه‌رسان مصون «'+a.name+'» به «'+T.name+'» ارسال شد.');
+  logHistory(T,'dip','نامه‌ای از «'+F.name+'» توسط نامه‌رسان مصون «'+a.name+'» تحویل داده شد (مصونیت کامل طبق قوانین بین‌المللی).');
+  saveState(); render();
+  toast('نامه تحویل داده شد','success');
+}
+/* =========================================================
+   منطق بازی – بخش ۷: قانون‌گذاری
+   ========================================================= */
+function proposeLaw(c, data){
+  if(!data.name || !data.name.trim()) return toast('نام قانون الزامی است','error');
+  if(!data.text || !data.text.trim()) return toast('متن قانون الزامی است','error');
+  var law = {
+    id:uid(), name:data.name.trim(), text:data.text.trim(),
+    category:data.category||'حکومتی', effect:data.effect||'none',
+    status:'active', day:state.day, createdBy:c.id, amendments:[]
+  };
+  c.laws.unshift(law);
+  logHistory(c,'law','قانون «'+law.name+'» ('+law.category+') تصویب و ابلاغ شد. اثر: '+LAW_EFFECTS[law.effect].name+'.');
+  saveState(); render();
+  toast('قانون تصویب شد','success');
+}
+function rejectLaw(c, id){
+  for(var i=0;i<c.laws.length;i++){
+    if(c.laws[i].id===id){
+      c.laws[i].status='rejected';
+      logHistory(c,'law','قانون «'+c.laws[i].name+'» رد شد.');
+      saveState(); render(); toast('قانون رد شد','info'); return;
+    }
+  }
+  toast('قانون یافت نشد','error');
+}
+function amendLaw(c, id, data){
+  for(var i=0;i<c.laws.length;i++){
+    if(c.laws[i].id===id){
+      var law = c.laws[i];
+      law.amendments.push({ day:state.day, name:law.name, text:law.text, effect:law.effect, category:law.category });
+      if(data.name) law.name = data.name.trim();
+      if(data.text) law.text = data.text.trim();
+      if(data.effect) law.effect = data.effect;
+      if(data.category) law.category = data.category;
+      logHistory(c,'law','قانون «'+law.name+'» اصلاح شد.');
+      saveState(); render(); toast('قانون اصلاح شد','success'); return;
+    }
+  }
+  toast('قانون یافت نشد','error');
+}
+function cancelLaw(c, id){
+  for(var i=0;i<c.laws.length;i++){
+    if(c.laws[i].id===id){
+      c.laws[i].status='cancelled';
+      logHistory(c,'law','قانون «'+c.laws[i].name+'» لغو شد.');
+      saveState(); render(); toast('قانون لغو شد','info'); return;
+    }
+  }
+  toast('قانون یافت نشد','error');
+}
+function proposeGlobalLaw(data){
+  if(!data.name || !data.name.trim()) return toast('نام قانون الزامی است','error');
+  var law = {
+    id:uid(), name:data.name.trim(), text:(data.text||'').trim(),
+    category:data.category||'حکومتی', effect:data.effect||'none',
+    status:'active', day:state.day, createdBy:'navid', amendments:[]
+  };
+  state.globalLaws.unshift(law);
+  logGlobal('world','قانون عمومی جدید مدیر کل: «'+law.name+'» برای همه کشورها ابلاغ شد.');
+  saveState(); render();
+  toast('قانون عمومی ابلاغ شد','success');
+}
+function cancelGlobalLaw(id){
+  for(var i=0;i<state.globalLaws.length;i++){
+    if(state.globalLaws[i].id===id){
+      state.globalLaws[i].status='cancelled';
+      logGlobal('world','قانون عمومی «'+state.globalLaws[i].name+'» توسط مدیر کل لغو شد.');
+      saveState(); render(); return;
+    }
+  }
+}
+
+/* =========================================================
+   منطق بازی – بخش ۸: چالش‌ها
+   ========================================================= */
+function generateChallenge(c){
+  var t = copy(CHALLENGE_TEMPLATES[Math.floor(Math.random()*CHALLENGE_TEMPLATES.length)]);
+  t.id = uid(); t.progress = 0; t.done = false;
+  c.challenge = t;
+}
+function addChallengeProgress(c, type, amount){
+  if(!c || !c.challenge) return;
+  var ch = c.challenge;
+  if(ch.done || ch.type!==type) return;
+  ch.progress += amount;
+  if(ch.progress >= ch.target){
+    ch.done = true;
+    for(var k in ch.reward) addRes(c, k, ch.reward[k]);
+    logHistory(c,'challenge','چالش «'+ch.name+'» تکمیل شد! پاداش: '+costsText(ch.reward));
+    toast('🎉 چالش تکمیل شد: '+ch.name+' — پاداش دریافت شد','success');
+    c.challengeHistory.unshift({ day:state.day, name:ch.name, diff:ch.diff, reward:ch.reward });
+  }
+}
+
+/* =========================================================
+   منطق بازی – بخش ۹: رویدادهای تصادفی
+   ========================================================= */
+function findEventDef(id){
+  for(var i=0;i<EVENT_DEFS.length;i++) if(EVENT_DEFS[i].id===id) return EVENT_DEFS[i];
+  return null;
+}
+function applyEventTo(c, evId, silent){
+  var ev = findEventDef(evId);
+  if(!ev) return toast('رویداد نامعتبر است','error');
+  var details = ev.desc;
+  if(ev.take){
+    var lost = {};
+    for(var k in ev.take) lost[k] = takeFraction(c, k, ev.take[k]);
+    details += ' (از دست رفت: '+costSummary(lost)+')';
+  }
+  if(ev.give){
+    for(var k2 in ev.give) addRes(c, k2, ev.give[k2]);
+  }
+  if(ev.health){
+    for(var i=0;i<c.animals.length;i++) c.animals[i].health = Math.max(10, c.animals[i].health + ev.health);
+  }
+  if(ev.newAnimal){
+    var sp = state.species[Math.floor(Math.random()*state.species.length)];
+    var names = ['مهاجر','تازه‌وارد','آواره','کوچ‌نشین','مهمان'];
+    var a = addAnimalTo(c, names[Math.floor(Math.random()*names.length)]+' '+fa(rnd(2,99)), sp.id, true);
+    details += ' (حیوان جدید: '+a.name+'، '+sp.name+')';
+  }
+  if(ev.days>0 && ev.mods){
+    c.effects.push({ id:ev.id, name:ev.name, emoji:ev.emoji, daysLeft:ev.days, mods:copy(ev.mods), desc:ev.desc });
+  }
+  if(ev.id==='sabotage') c.effects.push({ id:'sabotage', name:'آسیب خرابکاری', daysLeft:2, mods:{}, desc:'دفاع تضعیف شده است.' });
+  state.eventsLog.unshift({ id:uid(), day:state.day, country:c.id, event:ev.id, name:ev.name, emoji:ev.emoji, detail:details });
+  logHistory(c,'event','رویداد «'+ev.name+'»: '+details);
+  if(!silent){ saveState(); render(); toast(ev.emoji+' رویداد: '+ev.name+' — '+details,'info'); }
+}
+function maybeRandomEvent(c){
+  if(chance(35)){
+    var ev = EVENT_DEFS[Math.floor(Math.random()*EVENT_DEFS.length)];
+    applyEventTo(c, ev.id, true);
+  }
+}
+
+/* =========================================================
+   منطق بازی – بخش ۱۰: چرخه روز
+   ========================================================= */
+function advanceDay(){
+  var cid, c, i, j;
+  state.day++;
+  /* آموزش‌ها */
+  for(cid in state.countries){
+    c = state.countries[cid];
+    for(i=0;i<c.animals.length;i++){
+      var a = c.animals[i];
+      if(a.training){
+        a.training.daysLeft--;
+        if(a.training.daysLeft<=0) completeTraining(c, a);
+      }
+    }
+    /* ساختمان‌ها */
+    for(i=0;i<c.buildings.length;i++){
+      var b = c.buildings[i];
+      if(b.status==='building'){
+        b.daysLeft--;
+        if(b.daysLeft<=0){
+          b.status='active';
+          c.stats.buildingsBuilt++;
+          logHistory(c,'building','ساخت «'+BUILDINGS[b.type].name+'» تکمیل شد.');
+          addChallengeProgress(c,'buildAny',1);
+          if(b.type==='tower') addChallengeProgress(c,'buildTower',1);
+        }
+      }
+    }
+    /* تولید روزانه */
+    var prod = production(c);
+    for(var k in prod) addRes(c, k, prod[k]);
+    logHistory(c,'economy','تولیدات روزانه: '+costsText(prod)+'.');
+    addChallengeProgress(c,'collectFood',prod.food);
+    addChallengeProgress(c,'collectWater',prod.water);
+    addChallengeProgress(c,'produceGold',prod.gold);
+    /* حقوق */
+    paySalaries(c, true);
+    /* سلامت */
+    var bc = buildingCounts(c);
+    var doctors = countJob(c,'doctor');
+    var heal = bc.hospital*5 + doctors*4;
+    if(heal>0){
+      for(i=0;i<c.animals.length;i++){
+        if(!c.animals[i].isPrisoner) c.animals[i].health = Math.min(100, c.animals[i].health + heal);
+      }
+    }
+    /* رشد جمعیت */
+    var emperor = posSkill(c,'emperor');
+    var foodOk = c.treasury.food > c.population*0.5;
+    var growth = Math.max(1, Math.round(c.population * 0.02 * (1+emperor*0.05) * (foodOk?1:0.5)));
+    c.population += growth;
+    addChallengeProgress(c,'population',growth);
+    /* اثرهای موقت */
+    for(i=c.effects.length-1;i>=0;i--){
+      c.effects[i].daysLeft--;
+      if(c.effects[i].daysLeft<=0) c.effects.splice(i,1);
+    }
+    /* اطلاعات جاسوسی */
+    if(c.intel){
+      for(var ik in c.intel){
+        c.intel[ik]--;
+        if(c.intel[ik]<=0) delete c.intel[ik];
+      }
+    }
+    /* پاک‌سازی روزانه */
+    c.dailyOps = 0;
+    c.salariesPaidDay = 0;
+    /* چالش جدید */
+    if(c.challenge && c.challenge.done) c.challenge = null;
+    if(!c.challenge) generateChallenge(c);
+    /* رویداد تصادفی */
+    maybeRandomEvent(c);
+  }
+  /* عملیات‌های در انتظار */
+  for(i=state.pendingOps.length-1;i>=0;i--){
+    if(state.pendingOps[i].resolveDay<=state.day){
+      resolveOperation(state.pendingOps[i]);
+      state.pendingOps.splice(i,1);
+    }
+  }
+  logGlobal('world','روز '+fa(state.day)+' آغاز شد.');
+  saveState(); render();
+  toast('☀️ روز '+fmt(state.day)+' آغاز شد','success');
+}
+
+/* =========================================================
+   منطق بازی – بخش ۱۱: مدیر کل (نوید)
+   ========================================================= */
+function adminSetRes(cid, key, val){
+  if(!isAdmin()) return toast('فقط مدیر کل می‌تواند این کار را انجام دهد','error');
+  var c = getCountry(cid);
+  if(!c) return toast('کشور نامعتبر است','error');
+  val = Math.max(0, Math.floor(Number(val)||0));
+  c.treasury[key] = val;
+  logHistory(c,'admin','مدیر کل مقدار «'+({food:'غذا',water:'آب',wood:'چوب',gold:'طلا'}[key])+'» را به '+fmt(val)+' تغییر داد.');
+  saveState(); render();
+  toast('منبع به‌روزرسانی شد','success');
+}
+function adminAddAnimal(cid, name, speciesId){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var c = getCountry(cid);
+  if(!c || !name || !name.trim()) return toast('اطلاعات نامعتبر است','error');
+  addAnimalTo(c, name.trim(), speciesId);
+  saveState(); render();
+  toast('حیوان اضافه شد','success');
+}
+function adminDeleteAnimal(animalId){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var found = findAnimal(animalId);
+  if(!found) return toast('حیوان یافت نشد','error');
+  var c = found.country;
+  for(var k in c.positions) if(c.positions[k]===animalId) c.positions[k]=null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===animalId){ c.animals.splice(i,1); break; }
+  logHistory(c,'admin','مدیر کل حیوان «'+found.animal.name+'» را حذف کرد.');
+  saveState(); render();
+  toast('حیوان حذف شد','success');
+}
+function adminSetPower(animalId, val){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var found = findAnimal(animalId);
+  if(!found) return toast('حیوان یافت نشد','error');
+  val = clamp(Math.floor(Number(val)||0), 1, 200);
+  found.animal.currentPower = val;
+  found.animal.basePower = val;
+  logHistory(found.country,'admin','مدیر کل قدرت «'+found.animal.name+'» را به '+fa(val)+' تغییر داد.');
+  saveState(); render();
+  toast('قدرت به‌روزرسانی شد','success');
+}
+function adminApplyEvent(cid, evId){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var c = getCountry(cid);
+  if(!c) return toast('کشور نامعتبر است','error');
+  applyEventTo(c, evId);
+}
+function adminCreateChallenge(cid, data){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var c = getCountry(cid);
+  if(!c) return toast('کشور نامعتبر است','error');
+  var rw = {};
+  if(data.rewardFood>0) rw.food = Math.floor(data.rewardFood);
+  if(data.rewardGold>0) rw.gold = Math.floor(data.rewardGold);
+  if(data.rewardWood>0) rw.wood = Math.floor(data.rewardWood);
+  if(data.rewardWater>0) rw.water = Math.floor(data.rewardWater);
+  if(!Object.keys(rw).length) rw.gold = 10;
+  c.challenge = {
+    id:uid(), type:data.type||'collectFood', name:(data.name||'چالش مدیر کل').trim(),
+    target:Math.max(1, Math.floor(Number(data.target)||1)), progress:0, done:false,
+    diff:data.diff||'medium', emoji:'⭐', reward:rw
+  };
+  logHistory(c,'admin','مدیر کل چالش «'+c.challenge.name+'» را تعیین کرد.');
+  saveState(); render();
+  toast('چالش ثبت شد','success');
+}
+function adminFreeAnyPrisoner(animalId){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var found = findAnimal(animalId);
+  if(!found || !found.animal.isPrisoner) return toast('اسیر یافت نشد','error');
+  var owner = found.country, captor = getCountry(found.animal.prisonerOf);
+  freeAnimal(found.animal);
+  if(captor) logHistory(captor,'admin','مدیر کل اسیر «'+found.animal.name+'» را آزاد کرد.');
+  logHistory(owner,'admin','مدیر کل اسیر «'+found.animal.name+'» را آزاد کرد.');
+  saveState(); render();
+  toast('اسیر آزاد شد','success');
+}
+function adminAddFine(cid, amount, reason){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  var c = getCountry(cid);
+  if(!c) return toast('کشور نامعتبر است','error');
+  amount = Math.max(0, Math.floor(Number(amount)||0));
+  var paid = Math.min(amount, c.treasury.gold);
+  addRes(c,'gold',-amount);
+  state.fines.unshift({ id:uid(), day:state.day, country:cid, amount:amount, reason:reason||'بدون توضیح' });
+  logHistory(c,'admin','جریمه مدیر کل: '+fmt(amount)+' طلا — دلیل: '+(reason||'بدون توضیح')+' (پرداخت‌شده: '+fmt(paid)+').');
+  saveState(); render();
+  toast('جریمه ثبت شد','success');
+}
+function adminReport(){
+  var rows = [];
+  for(var cid in state.countries){
+    var c = state.countries[cid];
+    rows.push({
+      name:c.name, population:c.population, territory:c.territory,
+      animals:activeAnimals(c).length, prisoners:prisonersOf(c).length,
+      warriors:countJob(c,'warrior'), attack:calcAttack(c), defense:calcDefense(c),
+      wars:c.stats.wars, wins:c.stats.wins, losses:c.stats.losses,
+      ops:c.stats.ops, opsSuccess:c.stats.opsSuccess, spoils:c.stats.spoils,
+      food:c.treasury.food, water:c.treasury.water, wood:c.treasury.wood, gold:c.treasury.gold
+    });
+  }
+  return rows;
+}
+function adminEndWar(warId){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  for(var i=0;i<state.wars.length;i++){
+    if(state.wars[i].id===warId && state.wars[i].status==='declared'){
+      state.wars[i].status = 'cancelled';
+      var A = getCountry(state.wars[i].attacker), D = getCountry(state.wars[i].defender);
+      logHistory(A,'admin','جنگ اعلام‌شده با «'+D.name+'» توسط مدیر کل لغو شد.');
+      logHistory(D,'admin','جنگ با «'+A.name+'» توسط مدیر کل لغو شد.');
+      saveState(); render(); toast('جنگ لغو شد','success'); return;
+    }
+  }
+  toast('جنگ یافت نشد','error');
+}
+function adminSetSpeciesPower(speciesId, val){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  val = clamp(Math.floor(Number(val)||1), 1, 200);
+  for(var i=0;i<state.species.length;i++){
+    if(state.species[i].id===speciesId){ state.species[i].basePower = val; break; }
+  }
+  saveState(); render();
+  toast('قدرت پایه گونه به‌روزرسانی شد','success');
+}
+function adminSetPrice(key, val){
+  if(!isAdmin()) return toast('فقط مدیر کل','error');
+  val = clamp(Number(val)||1, 0.1, 1000);
+  state.prices[key] = val;
+  saveState(); render();
+  toast('قیمت به‌روزرسانی شد','success');
+}
+/* =========================================================
+   رابط کاربری – زیرساخت و صفحات (بخش ۱)
+   ========================================================= */
+
+var PAGES = [
+  { id:'dashboard',  name:'داشبورد اصلی',        icon:'🏠' },
+  { id:'map',        name:'نقشه کشورها',          icon:'🗺️' },
+  { id:'country',    name:'اطلاعات کشور',         icon:'🏛️' },
+  { id:'animals',    name:'مدیریت حیوانات',       icon:'🐾' },
+  { id:'training',   name:'آموزش و شغل‌ها',        icon:'🎓' },
+  { id:'government', name:'حکومت و مقام‌ها',      icon:'👑' },
+  { id:'economy',    name:'اقتصاد و منابع',       icon:'💰' },
+  { id:'buildings',  name:'ساختمان‌ها',            icon:'🏗️' },
+  { id:'war',        name:'جنگ و عملیات',         icon:'⚔️' },
+  { id:'prisoners',  name:'اسیران',               icon:'⛓️' },
+  { id:'laws',       name:'قانون‌گذاری',           icon:'📜' },
+  { id:'history',    name:'تاریخچه و آمار',       icon:'📚' },
+  { id:'challenges', name:'چالش‌ها',              icon:'🎯' },
+  { id:'events',     name:'رویدادها',             icon:'⚡' },
+  { id:'diplomacy',  name:'دیپلماسی',             icon:'🤝' },
+  { id:'admin',      name:'پنل مدیر کل',          icon:'🛠️', adminOnly:true },
+  { id:'settings',   name:'تنظیمات و پشتیبان‌گیری', icon:'⚙️' }
+];
+var BOTTOM_PAGES = ['dashboard','map','war','challenges'];
+var currentPage = 'dashboard';
+
+function render(){
+  renderHeader(); renderBottom(); renderDrawer();
+  var fn = RENDERERS[currentPage] || RENDERERS.dashboard;
+  var el = $('#page');
+  if(el) el.innerHTML = fn();
+}
+function goTo(page){
+  if(page==='admin' && state.session.currentPlayer!=='navid'){
+    toast('پنل مدیریت فقط برای نوید (مدیر کل) در دسترس است','error');
+    return;
+  }
+  currentPage = page;
+  var d = $('#drawer'); if(d) d.classList.add('hidden');
+  try{ window.scrollTo(0,0); }catch(e){}
+  render();
+}
+function renderHeader(){
+  var db = $('#day-badge');
+  if(db) db.innerHTML = '🗓 روز '+fa(state.day);
+  var sel = $('#player-select');
+  if(sel){
+    var out = '';
+    for(var i=0;i<state.players.length;i++){
+      var p = state.players[i];
+      out += '<option value="'+p.id+'"'+(state.session.currentPlayer===p.id?' selected':'')+'>'+esc(p.name)+'</option>';
+    }
+    sel.innerHTML = out;
+  }
+}
+function renderBottom(){
+  var el = $('#bottombar');
+  if(!el) return;
+  var out = '';
+  for(var i=0;i<BOTTOM_PAGES.length;i++){
+    var pg = PAGES.find(function(x){ return x.id===BOTTOM_PAGES[i]; });
+    out += '<button class="nav-btn'+(currentPage===pg.id?' active':'')+'" data-action="nav" data-page="'+pg.id+'">'+
+      '<span class="n-ico">'+pg.icon+'</span><span>'+esc(pg.name.split(' ')[0])+'</span></button>';
+  }
+  out += '<button class="nav-btn'+(false?' active':'')+'" data-action="open-drawer"><span class="n-ico">☰</span><span>منو</span></button>';
+  el.innerHTML = out;
+}
+function renderDrawer(){
+  var el = $('#drawer-grid');
+  if(!el) return;
+  var out = '';
+  for(var i=0;i<PAGES.length;i++){
+    var pg = PAGES[i];
+    var locked = pg.adminOnly && state.session.currentPlayer!=='navid';
+    out += '<div class="drawer-item'+(currentPage===pg.id?' active':'')+(locked?' locked':'')+'" data-action="nav" data-page="'+pg.id+'">'+
+      '<span class="d-ico">'+pg.icon+'</span><span>'+esc(pg.name)+'</span>'+(locked?'<span class="badge-count">🔒</span>':'')+'</div>';
+  }
+  el.innerHTML = out;
+}
+
+/* ---------- کمکی‌های رندر ---------- */
+function pTitle(icon, title, desc){
+  return '<div class="page-title"><div class="ico">'+icon+'</div><div><h2>'+esc(title)+'</h2><p>'+esc(desc)+'</p></div></div>';
+}
+function kpiCard(label, value, cls, icon){
+  return '<div class="kpi '+(cls||'')+'"><div class="k-label">'+(icon||'')+' '+esc(label)+'</div><div class="k-value">'+value+'</div></div>';
+}
+function resPills(c){
+  return '<div class="res-bar">'+
+    '<span class="res-pill">🍖 غذا '+fmt(c.treasury.food)+'</span>'+
+    '<span class="res-pill">💧 آب '+fmt(c.treasury.water)+'</span>'+
+    '<span class="res-pill">🪵 چوب '+fmt(c.treasury.wood)+'</span>'+
+    '<span class="res-pill">🪙 طلا '+fmt(c.treasury.gold)+'</span>'+
+    '<span class="res-pill">👥 جمعیت '+fmt(c.population)+'</span>'+
+    '<span class="res-pill">🗺 قلمرو '+fmt(c.territory)+'</span>'+
+  '</div>';
+}
+function countryOptions(excludeId, selected){
+  var out = '';
+  for(var cid in state.countries){
+    if(cid===excludeId) continue;
+    out += '<option value="'+cid+'"'+(selected===cid?' selected':'')+'>'+esc(state.countries[cid].name)+'</option>';
+  }
+  return out;
+}
+function animalOptions(c, onlyFree, selected, jobFilter){
+  var out = '';
+  for(var i=0;i<c.animals.length;i++){
+    var a = c.animals[i];
+    if(onlyFree && a.isPrisoner) continue;
+    if(jobFilter && a.job!==jobFilter) continue;
+    out += '<option value="'+a.id+'"'+(selected===a.id?' selected':'')+'>'+esc(a.name)+' ('+esc(findSpecies(a.speciesId).name)+')</option>';
+  }
+  return out;
+}
+function jobOptions(selected, c, animalId){
+  var out = '';
+  var a = null, i;
+  if(animalId){ for(i=0;i<c.animals.length;i++) if(c.animals[i].id===animalId) a = c.animals[i]; }
+  for(var jid in JOBS){
+    var j = JOBS[jid];
+    var dis = a ? !canTrain(a, jid).ok && a.job!==jid : false;
+    out += '<option value="'+jid+'"'+(selected===jid?' selected':'')+(dis?' disabled':'')+'>'+j.emoji+' '+j.name+
+      ' — '+fa(j.baseDays)+' روز، '+fa(j.foodPerDay)+' غذا/'+fa(j.goldPerDay)+' طلا در روز'+(dis?' (شرایط ندارد)':'')+'</option>';
+  }
+  return out;
+}
+function historyItem(h){
+  var icons = { war:'⚔️', win:'🏆', loss:'💀', ops:'🕵️', prison:'⛓️', economy:'💰', building:'🏗️',
+    training:'🎓', position:'👑', law:'📜', event:'⚡', challenge:'🎯', dip:'🤝', admin:'🛠️', animal:'🐾', world:'🌐' };
+  var cls = (h.type==='war') ? 'war' : (h.type==='economy' ? 'economy' : (h.type==='law' ? 'law' : ''));
+  return '<div class="history-item '+cls+'"><span class="h-day">روز '+fa(h.day)+'</span> — '+(icons[h.type]||'📌')+' '+esc(h.text)+'</div>';
+}
+function emptyState(icon, text){
+  return '<div class="empty-state"><span class="e-ico">'+icon+'</span>'+esc(text)+'</div>';
+}
+function progressBar(pct, cls){
+  pct = clamp(pct,0,100);
+  return '<div class="progress '+(cls||'')+'"><span style="width:'+pct+'%"></span></div>';
+}
+function nationBadge(cid){
+  var c = getCountry(cid);
+  if(!c) return '';
+  return '<span class="tag tag-gray">'+c.flag+' '+esc(c.name)+'</span>';
+}
+
+/* =========================================================
+   صفحه ۱: داشبورد
+   ========================================================= */
+function renderDashboard(){
+  var c = currentCountry();
+  var out = '';
+  if(state.session.currentPlayer==='navid'){
+    out += pTitle('🏠','داشبورد مدیر کل','نمای کلی بازی — روز '+fa(state.day));
+    out += '<div class="card hero"><div class="big">👑 خوش آمدید، نوید مدیر کل</div>'+
+      '<p style="color:var(--text2); margin-top:8px; line-height:2.1">از پنل مدیر کل می‌توانید تمام کشورها، منابع، حیوانات، جنگ‌ها، قوانین و چرخه روز را مدیریت کنید.</p>'+
+      '<div class="btn-row"><button class="btn btn-gold" data-action="nav" data-page="admin">🛠️ ورود به پنل مدیریت</button>'+
+      '<button class="btn btn-outline" data-action="nav" data-page="map">🗺️ نقشه بازی</button></div></div>';
+    out += '<div class="card"><div class="card-h"><h3>📊 خلاصه کشورها</h3></div><div class="kpi-grid">';
+    for(var cid in state.countries){
+      var cc = state.countries[cid];
+      out += kpiCard(cc.name, fmt(activeAnimals(cc).length)+' حیوان', '', cc.flag);
+    }
+    out += '</div></div>';
+    return out;
+  }
+  var emperor = posHolder(c,'emperor');
+  out += pTitle('🏠','داشبورد '+c.name,'فرماندهی روز '+fa(state.day)+' — '+c.emperorTitle);
+  out += '<div class="card hero"><div class="big">'+c.flag+' '+esc(c.name)+'</div>'+
+    '<p style="color:var(--text2); margin-top:8px; line-height:2.2">امپراتور: <b style="color:var(--gold2)">'+(emperor?esc(emperor.name):'— تعیین‌نشده')+'</b> | جمعیت: <b>'+fmt(c.population)+'</b> | قلمرو: <b>'+fmt(c.territory)+'</b> واحد</p>'+
+    '<div style="margin-top:11px">'+resPills(c)+'</div></div>';
+  out += '<div class="card"><div class="card-h"><h3>📈 قدرت کشور</h3><span class="sub">بر اساس واقعی بازی</span></div>'+
+    '<div class="kpi-grid">'+
+    kpiCard('قدرت حمله', fmt(calcAttack(c)), 'red','⚔️')+
+    kpiCard('قدرت دفاع', fmt(calcDefense(c)), 'blue','🛡️')+
+    kpiCard('حیوانات', fmt(activeAnimals(c).length), 'green','🐾')+
+    kpiCard('رزمندگان', fmt(countJob(c,'warrior')), 'red','🗡️')+
+    kpiCard('نگهبانان', fmt(countJob(c,'guard')), 'blue','🛡️')+
+    kpiCard('اسیران نزد ما', fmt(prisonersOf(c).length), 'gold','⛓️')+
+    kpiCard('در آموزش', fmt(c.animals.filter(function(a){return !!a.training;}).length), '','🎓')+
+    kpiCard('ساختمان‌های فعال', fmt(buildingCountsActive(c)), '','🏗️')+
+    '</div></div>';
+  /* تولیدات */
+  var prod = production(c);
+  out += '<div class="card"><div class="card-h"><h3>⚙️ تولیدات پیش‌بینی روزانه</h3></div>'+
+    '<div class="kpi-grid">'+
+    kpiCard('غذا', '+'+fmt(prod.food), 'green','🍖')+
+    kpiCard('آب', '+'+fmt(prod.water), 'blue','💧')+
+    kpiCard('چوب', '+'+fmt(prod.wood), '','🪵')+
+    kpiCard('طلا', '+'+fmt(prod.gold), 'gold','🪙')+
+    '</div><p class="hint">حقوق تقریبی روزانه: '+fmt(salaryEstimate(c))+' طلا</p></div>';
+  /* چالش */
+  out += challengeCardHtml(c);
+  /* اثرهای فعال */
+  if(c.effects.length){
+    out += '<div class="card"><div class="card-h"><h3>⚡ رویدادهای فعال</h3></div>';
+    for(var i=0;i<c.effects.length;i++){
+      var e = c.effects[i];
+      out += '<div class="list-item"><div class="li-main"><div class="li-title">'+(e.emoji||'⚡')+' '+esc(e.name)+'</div>'+
+        '<div class="li-sub">'+esc(e.desc||'')+'</div></div><span class="tag tag-gold">'+fa(e.daysLeft)+' روز باقی‌مانده</span></div>';
+    }
+    out += '</div>';
+  }
+  /* میان‌برها */
+  out += '<div class="card"><div class="card-h"><h3>⚡ دسترسی سریع</h3></div><div class="btn-row">'+
+    '<button class="btn btn-dark" data-action="nav" data-page="animals">🐾 حیوانات</button>'+
+    '<button class="btn btn-dark" data-action="nav" data-page="training">🎓 آموزش</button>'+
+    '<button class="btn btn-dark" data-action="nav" data-page="economy">💰 اقتصاد</button>'+
+    '<button class="btn btn-dark" data-action="nav" data-page="buildings">🏗️ ساختمان</button>'+
+    '<button class="btn btn-dark" data-action="nav" data-page="war">⚔️ جنگ</button>'+
+    '<button class="btn btn-dark" data-action="nav" data-page="diplomacy">🤝 دیپلماسی</button>'+
+    '</div></div>';
+  /* تاریخچه اخیر */
+  out += '<div class="card"><div class="card-h"><h3>📚 آخرین رویدادها</h3><button class="btn btn-sm btn-outline" data-action="nav" data-page="history">همه</button></div>';
+  if(!c.history.length) out += emptyState('📭','هنوز رویدادی ثبت نشده است');
+  else for(var j=0;j<Math.min(6,c.history.length);j++) out += historyItem(c.history[j]);
+  out += '</div>';
+  return out;
+}
+function buildingCountsActive(c){
+  var n=0;
+  for(var i=0;i<c.buildings.length;i++) if(c.buildings[i].status==='active') n++;
+  return n;
+}
+function challengeCardHtml(c){
+  var ch = c.challenge;
+  if(!ch) return '<div class="card">'+emptyState('🎯','چالشی برای امروز ثبت نشده است')+'</div>';
+  var pct = Math.min(100, Math.round(ch.progress/ch.target*100));
+  return '<div class="card"><div class="card-h"><h3>🎯 چالش امروز</h3><span class="tag tag-'+(ch.diff==='special'?'gold':ch.diff==='hard'?'red':ch.diff==='medium'?'blue':'green')+'">'+
+    DIFF_NAMES[ch.diff]+'</span></div>'+
+    '<div class="list-item"><div class="li-main"><div class="li-title">'+(ch.emoji||'🎯')+' '+esc(ch.name)+'</div>'+
+    '<div class="li-sub">پیشرفت: '+fmt(ch.progress)+' از '+fmt(ch.target)+' | پاداش: '+rewardText(ch.reward)+'</div>'+
+    '<div style="margin-top:8px">'+progressBar(pct, ch.done?'gold':'')+'</div></div>'+
+    (ch.done?'<span class="tag tag-green">✔ تکمیل شد</span>':'<span class="tag tag-gray">'+fa(pct)+'٪</span>')+'</div></div>';
+}
+
+/* =========================================================
+   صفحه ۲: نقشه
+   ========================================================= */
+function renderMap(){
+  var out = pTitle('🗺️','نقشه سرزمین حیوانات','برای مشاهده اطلاعات هر منطقه روی آن بزنید');
+  out += '<div class="map-frame">'+buildMapSvg()+'</div>';
+  out += '<div class="map-legend">'+
+    '<div class="legend-item"><span class="legend-dot" style="background:#2e7d4f"></span>کشور یسنا</div>'+
+    '<div class="legend-item"><span class="legend-dot" style="background:#a33527"></span>کشور سامیار</div>'+
+    '<div class="legend-item"><span class="legend-dot" style="background:#2c6fae"></span>کشور رادمان و آراد</div>'+
+    '<div class="legend-item"><span class="legend-dot" style="background:#1d3324"></span>مناطق بی‌طرف</div>'+
+    '</div>';
+  /* خلاصه کشورها روی نقشه */
+  out += '<div class="grid3" style="margin-top:13px">';
+  for(var cid in state.countries){
+    var c = state.countries[cid];
+    out += '<div class="mini-card"><div class="m-title">'+c.flag+' '+esc(c.name)+'</div>'+
+      '<div class="m-desc">جمعیت '+fmt(c.population)+' | قلمرو '+fmt(c.territory)+' | حیوانات '+fa(activeAnimals(c).length)+'<br>'+
+      'حمله '+fa(calcAttack(c))+' | دفاع '+fa(calcDefense(c))+'</div>'+
+      '<button class="btn btn-sm btn-dark" data-action="nav" data-page="country">اطلاعات کشور</button></div>';
+  }
+  out += '</div>';
+  return out;
+}
+function buildMapSvg(){
+  var s = '<svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg">';
+  s += '<defs>'+
+    '<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c2233"/><stop offset="1" stop-color="#081520"/></linearGradient>'+
+    '<linearGradient id="gY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e7d4f"/><stop offset="1" stop-color="#1c4d33"/></linearGradient>'+
+    '<linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a33527"/><stop offset="1" stop-color="#6d241b"/></linearGradient>'+
+    '<linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c6fae"/><stop offset="1" stop-color="#1b4670"/></linearGradient>'+
+    '<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.5"/></filter>'+
+    '</defs>';
+  s += '<rect width="800" height="560" fill="url(#sea)"/>';
+  /* جزایر کوچک تزئینی */
+  s += '<ellipse cx="70" cy="480" rx="42" ry="22" fill="#16281c" opacity="0.8"/>';
+  s += '<ellipse cx="740" cy="470" rx="38" ry="20" fill="#16281c" opacity="0.8"/>';
+  /* کشورها */
+  var yasna = getCountry('yasna'), samiyar = getCountry('samiyar'), radman = getCountry('radman');
+  s += '<path class="region" data-action="map-region" data-region="yasna" d="M70,120 L250,70 L360,110 L390,220 L340,330 L200,390 L90,320 L50,210 Z" fill="url(#gY)" stroke="'+yasna.color+'" stroke-width="3" filter="url(#sh)"/>';
+  s += '<path class="region" data-action="map-region" data-region="samiyar" d="M470,90 L650,60 L760,130 L770,280 L660,360 L510,330 L440,220 Z" fill="url(#gS)" stroke="'+samiyar.color+'" stroke-width="3" filter="url(#sh)"/>';
+  s += '<path class="region" data-action="map-region" data-region="radman" d="M250,380 L430,330 L580,360 L640,440 L540,520 L330,530 L210,460 Z" fill="url(#gR)" stroke="'+radman.color+'" stroke-width="3" filter="url(#sh)"/>';
+  /* منطقه بی‌طرف: جنگل و دریاچه */
+  s += '<ellipse cx="415" cy="235" rx="62" ry="42" fill="#1d3324" stroke="#2c5238" stroke-width="2.5"/>';
+  s += '<ellipse cx="415" cy="315" rx="52" ry="30" fill="#123a52" stroke="#2c6fae" stroke-width="2"/>';
+  /* برچسب کشورها */
+  s += mapLabel(210,150, yasna.flag+' یسنا', '#eaffee');
+  s += mapLabel(610,140, samiyar.flag+' سامیار', '#ffe9e6');
+  s += mapLabel(420,470, radman.flag+' رادمان و آراد', '#eaf3ff');
+  /* نشانه‌ها */
+  s += mapMarker('yasna-castle','🏰',220,220,'قلعه یسنا','قلعه اصلی کشور یسنا');
+  s += mapMarker('yasna-city','🏙️',130,270,'شهر یسنا','پایتخت و مرکز جمعیت');
+  s += mapMarker('yasna-farm','🌾',280,300,'مزارع یسنا','منطقه کشاورزی');
+  s += mapMarker('yasna-mine','⛏️',120,170,'معادن یسنا','استخراج طلا و چوب');
+  s += mapMarker('yasna-tower','🗼',310,160,'برج‌های دیوار شمالی','استحکامات دفاعی');
+  s += mapMarker('samiyar-castle','🏰',610,210,'قلعه سامیار','قلعه اصلی کشور سامیار');
+  s += mapMarker('samiyar-city','🏙️',680,260,'شهر سامیار','پایتخت و مرکز جمعیت');
+  s += mapMarker('samiyar-farm','🌾',540,290,'مزارع سامیار','منطقه کشاورزی');
+  s += mapMarker('samiyar-mine','⛏️',690,150,'معادن سامیار','استخراج طلا و چوب');
+  s += mapMarker('samiyar-tower','🗼',510,150,'برج‌های دیوار غربی','استحکامات دفاعی');
+  s += mapMarker('radman-castle','🏰',420,420,'قلعه رادمان و آراد','قلعه اصلی کشور مشترک');
+  s += mapMarker('radman-city','🏙️',320,470,'شهر رادمان و آراد','پایتخت و مرکز جمعیت');
+  s += mapMarker('radman-farm','🌾',500,470,'مزارع رادمان و آراد','منطقه کشاورزی');
+  s += mapMarker('radman-mine','⛏️',550,400,'معادن رادمان و آراد','استخراج طلا و چوب');
+  s += mapMarker('radman-tower','🗼',290,410,'برج‌های دیوار جنوبی','استحکامات دفاعی');
+  s += mapMarker('neutral-forest','🌲',415,235,'جنگل باستانی','جنگل بی‌طرف — منبع چوب و پناهگاه حیوانات');
+  s += mapMarker('neutral-lake','🌊',415,315,'دریاچه نور','دریاچه بی‌طرف — منبع آب سرزمین');
+  s += '</svg>';
+  return s;
+}
+function mapLabel(x,y,text,color){
+  return '<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="21" font-weight="bold" text-anchor="middle" font-family="Tahoma" style="paint-order:stroke; stroke:#000; stroke-width:4px;">'+text+'</text>';
+}
+function mapMarker(id, emoji, x, y, name, desc){
+  return '<g class="map-marker" data-action="map-info" data-loc="'+id+'" data-name="'+esc(name)+'" data-desc="'+esc(desc)+'">'+
+    '<circle class="mk-bg" cx="'+x+'" cy="'+y+'" r="24" fill="#101a26" stroke="#d4af37" stroke-width="2" opacity="0.92"/>'+
+    '<text x="'+x+'" y="'+(y+9)+'" font-size="23" text-anchor="middle">'+emoji+'</text></g>';
+}
+
+/* =========================================================
+   صفحه ۳: اطلاعات کشور
+   ========================================================= */
+function renderCountry(){
+  var c = currentCountry();
+  var emperor = posHolder(c,'emperor');
+  var out = pTitle('🏛️','اطلاعات '+c.name,'مشخصات کامل کشور');
+  out += '<div class="card"><div class="card-h"><h3>'+c.flag+' '+esc(c.name)+'</h3><span class="tag tag-gold">امپراتور: '+(emperor?esc(emperor.name):'—')+'</span></div>';
+  out += '<div class="kpi-grid">'+
+    kpiCard('جمعیت', fmt(c.population), 'green','👥')+
+    kpiCard('قلمرو', fmt(c.territory)+' واحد', '','🗺️')+
+    kpiCard('ارتش (حمله)', fmt(calcAttack(c)), 'red','⚔️')+
+    kpiCard('دفاع', fmt(calcDefense(c)), 'blue','🛡️')+
+    kpiCard('حیوانات', fmt(c.animals.length), '','🐾')+
+    kpiCard('اسیران نزد ما', fmt(prisonersOf(c).length), 'gold','⛓️')+
+    kpiCard('ساختمان‌ها', fmt(c.buildings.length), '','🏗️')+
+    kpiCard('قوانین فعال', fmt(c.laws.filter(function(l){return l.status==='active';}).length), '','📜')+
+    '</div><div class="divider"></div>'+resPills(c)+'</div>';
+  out += '<div class="grid2">';
+  /* متحدان و دشمنان */
+  out += '<div class="card"><div class="card-h"><h3>🤝 متحدان</h3></div>';
+  if(!c.allies.length) out += emptyState('🕊️','متحدی ثبت نشده است');
+  else for(var i=0;i<c.allies.length;i++) out += '<div class="list-item"><div class="li-main"><div class="li-title">'+nationBadge(c.allies[i])+'</div></div></div>';
+  out += '<div class="divider"></div><div class="card-h"><h3>⚡ دشمنان</h3></div>';
+  if(!c.enemies.length) out += emptyState('☀️','دشمنی ثبت نشده است');
+  else for(var j=0;j<c.enemies.length;j++) out += '<div class="list-item"><div class="li-main"><div class="li-title">'+nationBadge(c.enemies[j])+'</div></div></div>';
+  out += '<div class="btn-row"><button class="btn btn-sm btn-dark" data-action="nav" data-page="diplomacy">مدیریت روابط</button></div></div>';
+  /* انتخاب امپراتور */
+  out += '<div class="card"><div class="card-h"><h3>👑 تعیین امپراتور</h3></div>'+
+    '<form data-form="set-emperor">'+
+    '<label>حیوان مورد نظر برای مقام امپراتوری</label>'+
+    '<select name="animal">'+animalOptions(c, true, c.positions.emperor)+'</select>'+
+    '<p class="hint">امپراتور بالاترین مقام کشور است و بر رشد جمعیت و تولیدات اثر می‌گذارد. هر حیوان تنها یک مقام اصلی می‌تواند داشته باشد.</p>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">ثبت امپراتور</button></div></form></div>';
+  /* روابط */
+  out += '<div class="card"><div class="card-h"><h3>🌐 روابط بین‌الملل</h3></div><div class="table-wrap"><table class="data"><thead><tr><th>کشور</th><th>امتیاز رابطه</th><th>وضعیت</th></tr></thead><tbody>';
+  for(var cid in state.countries){
+    if(cid===c.id) continue;
+    var r = c.relations[cid]||0;
+    var st = r>=40? '<span class="tag tag-green">متحد</span>' : r>=10? '<span class="tag tag-blue">دوستانه</span>' : r>-10? '<span class="tag tag-gray">خنثی</span>' : r>-40? '<span class="tag tag-gold">تنش‌آمیز</span>' : '<span class="tag tag-red">دشمن</span>';
+    out += '<tr><td>'+nationBadge(cid)+'</td><td>'+fa(r)+'</td><td>'+st+'</td></tr>';
+  }
+  out += '</tbody></table></div></div>';
+  out += '</div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۴: مدیریت حیوانات
+   ========================================================= */
+function renderAnimals(){
+  var c = currentCountry();
+  var out = pTitle('🐾','مدیریت حیوانات '+c.name,'ثبت، ویرایش و پایش حیوانات کشور');
+  out += '<div class="card"><div class="card-h"><h3>➕ ثبت حیوان جدید</h3></div>'+
+    '<form data-form="add-animal">'+
+    '<div class="form-row">'+
+    '<div><label>نام حیوان</label><input type="text" name="name" placeholder="مثلاً: شیردال" required></div>'+
+    '<div><label>گونه</label><select name="species">'+speciesOptions()+'</select></div>'+
+    '</div>'+
+    '<div class="btn-row"><button class="btn btn-green" type="submit">افزودن حیوان</button></div></form></div>';
+  out += '<div class="card"><div class="card-h"><h3>📋 فهرست حیوانات</h3><span class="sub">'+fa(c.animals.length)+' حیوان</span></div>';
+  if(!c.animals.length) out += emptyState('🐾','حیوانی ثبت نشده است');
+  else{
+    out += '<div class="table-wrap"><table class="data"><thead><tr>'+
+      '<th>نام</th><th>گونه</th><th>قدرت</th><th>سلامت</th><th>شغل</th><th>مقام</th><th>سطح</th><th>وضعیت</th><th>عملیات</th>'+
+      '</tr></thead><tbody>';
+    for(var i=0;i<c.animals.length;i++){
+      var a = c.animals[i];
+      var sp = findSpecies(a.speciesId);
+      var posKey = posOfAnimal(c, a.id);
+      var status = a.isPrisoner ? '<span class="tag tag-red">اسیر '+esc(getCountry(a.prisonerOf)?getCountry(a.prisonerOf).name:'دشمن')+'</span>'
+        : a.training ? '<span class="tag tag-gold">در آموزش '+esc(JOBS[a.training.job].name)+' ('+fa(a.training.daysLeft)+' روز)</span>'
+        : '<span class="tag tag-green">آزاد</span>';
+      out += '<tr>'+
+        '<td><b>'+esc(a.name)+'</b></td>'+
+        '<td>'+sp.emoji+' '+esc(sp.name)+'</td>'+
+        '<td>'+fa(a.currentPower)+'</td>'+
+        '<td>'+fa(a.health)+'٪</td>'+
+        '<td>'+(a.job?esc(JOBS[a.job].name):'<span style="color:var(--gray)">بدون شغل</span>')+'</td>'+
+        '<td>'+(posKey?esc(POSITIONS[posKey].name):'—')+'</td>'+
+        '<td>'+fa(a.expLevel)+'</td>'+
+        '<td>'+status+'</td>'+
+        '<td><div class="cell-actions">'+
+        '<button class="btn btn-xs btn-dark" data-action="heal-animal" data-id="'+a.id+'">💊 درمان</button>'+
+        '<button class="btn btn-xs btn-red" data-action="delete-animal" data-id="'+a.id+'">حذف</button>'+
+        '</div></td></tr>';
+    }
+    out += '</tbody></table></div>';
+    if(!isAdmin()) out += '<p class="hint">⚠️ حذف حیوان توسط بازیکن فقط برای حیوانان آزاد و غیرحکومتی انجام می‌شود؛ حذف کامل نیاز به تأیید دارد. تغییر قدرت حیوان فقط با پنل مدیر کل ممکن است.</p>';
+  }
+  out += '</div>';
+  /* جزئیات گونه‌ها */
+  out += '<div class="card"><div class="card-h"><h3>🧬 قدرت پایه گونه‌ها</h3><span class="sub">قابل ویرایش توسط مدیر کل</span></div><div class="grid3">';
+  for(var s2=0;s2<state.species.length;s2++){
+    var spc = state.species[s2];
+    out += '<div class="mini-card"><div class="m-title">'+spc.emoji+' '+esc(spc.name)+'</div><div class="m-desc">قدرت پایه: <b style="color:var(--gold2)">'+fa(spc.basePower)+'</b></div></div>';
+  }
+  out += '</div></div>';
+  return out;
+}
+function speciesOptions(selected){
+  var out = '';
+  for(var i=0;i<state.species.length;i++){
+    var sp = state.species[i];
+    out += '<option value="'+sp.id+'"'+(selected===sp.id?' selected':'')+'>'+sp.emoji+' '+sp.name+' — قدرت '+fa(sp.basePower)+'</option>';
+  }
+  return out;
+}
+
+/* =========================================================
+   صفحه ۵: آموزش و شغل‌ها
+   ========================================================= */
+function renderTraining(){
+  var c = currentCountry();
+  var out = pTitle('🎓','آموزش و شغل‌ها','حیوانات برای گرفتن شغل باید آموزش ببینند');
+  out += '<div class="card"><div class="card-h"><h3>🚀 شروع آموزش جدید</h3></div>'+
+    '<form data-form="start-training">'+
+    '<label>حیوان</label><select name="animal" id="tr-animal" data-action="training-preview">'+animalOptions(c,true)+'</select>'+
+    '<label>شغل مورد نظر</label><select name="job" id="tr-job" data-action="training-preview">'+jobOptions(null,c)+'</select>'+
+    '<label>سرعت آموزش (منابع بیشتر = زمان کمتر)</label>'+
+    '<select name="speed" id="tr-speed" data-action="training-preview">'+
+    '<option value="normal">عادی (۱ برابر منابع)</option>'+
+    '<option value="fast">تسریع‌شده (۲ برابر منابع، ۲ روز کمتر)</option>'+
+    '<option value="intensive">فشرده (۳ برابر منابع، نصف زمان)</option>'+
+    '</select>'+
+    '<div id="training-plan" class="hint" style="margin-top:10px"></div>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">شروع آموزش</button></div></form>'+
+    '<p class="hint">📌 منابع پیش از شروع آموزش کسر می‌شوند. زمان آموزش هرگز کمتر از یک روز نخواهد بود. در طول آموزش، حیوان نمی‌تواند شغل یا مقام دیگری بگیرد.</p></div>';
+  /* در حال آموزش */
+  out += '<div class="card"><div class="card-h"><h3>⏳ حیوانات در حال آموزش</h3></div>';
+  var any = false;
+  for(var i=0;i<c.animals.length;i++){
+    var a = c.animals[i];
+    if(!a.training) continue;
+    any = true;
+    var pct = Math.round((a.training.totalDays-a.training.daysLeft)/a.training.totalDays*100);
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(a.name)+' ← '+JOBS[a.training.job].emoji+' '+esc(JOBS[a.training.job].name)+'</div>'+
+      '<div class="li-sub">باقی‌مانده: '+fa(a.training.daysLeft)+' روز از '+fa(a.training.totalDays)+' روز</div>'+
+      '<div style="margin-top:8px">'+progressBar(pct,'gold')+'</div></div>'+
+      '<button class="btn btn-xs btn-red" data-action="cancel-training" data-id="'+a.id+'">لغو (بازگشت ۵۰٪)</button></div>';
+  }
+  if(!any) out += emptyState('🎓','هیچ حیوانی در حال آموزش نیست');
+  out += '</div>';
+  /* مرجع مشاغل */
+  out += '<div class="card"><div class="card-h"><h3>📚 مرجع مشاغل و شرایط</h3></div><div class="grid3">';
+  for(var jid in JOBS){
+    var j = JOBS[jid];
+    out += '<div class="mini-card"><div class="m-title">'+j.emoji+' '+esc(j.name)+'</div>'+
+      '<div class="m-desc">'+esc(j.desc)+'<br><br>'+
+      '⏱ مدت: '+fa(j.baseDays)+' روز<br>'+
+      '🍖 غذا: '+fa(j.foodPerDay)+' در روز | 🪙 طلا: '+fa(j.goldPerDay)+' در روز<br>'+
+      '📋 شرایط: سطح تجربه ≥ '+fa(j.minLevel)+(j.minPower?'، قدرت ≥ '+fa(j.minPower):'')+'</div></div>';
+  }
+  out += '</div></div>';
+  return out;
+}
+function updateTrainingPreview(){
+  var c = currentCountry();
+  var el = $('#training-plan');
+  if(!el) return;
+  var aSel = $('#tr-animal'), jSel = $('#tr-job'), sSel = $('#tr-speed');
+  if(!aSel || !jSel || !sSel) return;
+  var a = null;
+  for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===aSel.value) a = c.animals[i];
+  var plan = trainingPlan(c, jSel.value, sSel.value);
+  var chk = a ? canTrain(a, jSel.value) : { ok:false, reason:'حیوان انتخاب نشده' };
+  el.innerHTML = '📋 برنامه آموزش: <b>'+fa(plan.days)+' روز</b> | هزینه کل: <b>'+costsText({food:plan.food, gold:plan.gold})+'</b><br>'+
+    (chk.ok ? '<span style="color:#8fe3ab">✔ شرایط برقرار است</span>' : '<span style="color:#ff8a80">✘ '+esc(chk.reason)+'</span>');
+}
+
+/* =========================================================
+   صفحه ۶: حکومت و مقام‌ها
+   ========================================================= */
+function renderGovernment(){
+  var c = currentCountry();
+  var out = pTitle('👑','حکومت '+c.name,'هر مقام اثر واقعی روی کشور دارد');
+  out += '<div class="grid2">';
+  for(var pk in POSITIONS){
+    var pos = POSITIONS[pk];
+    var holder = posHolder(c, pk);
+    out += '<div class="card"><div class="card-h"><h3>'+pos.emoji+' '+esc(pos.name)+'</h3>'+
+      (holder?'<span class="tag tag-gold">'+esc(holder.name)+'</span>':'<span class="tag tag-gray">خالی</span>')+'</div>'+
+      '<p class="m-desc" style="font-size:.78rem; color:var(--gray); line-height:2">'+esc(pos.effect)+
+      (holder?'<br>مهارت فعلی مقام: <b style="color:var(--gold2)">'+fa(posSkill(c,pk))+'</b>':'')+'</p>'+
+      '<form data-form="assign-position" style="margin-top:9px">'+
+      '<input type="hidden" name="pos" value="'+pk+'">'+
+      '<select name="animal">'+animalOptions(c,true,holder?holder.id:null)+'</select>'+
+      '<div class="btn-row">'+
+      '<button class="btn btn-sm btn-gold" type="submit">انتصاب</button>'+
+      (holder?'<button class="btn btn-sm btn-ghost" type="button" data-action="remove-position" data-pos="'+pk+'">برکناری</button>':'')+
+      '</div></form></div>';
+  }
+  out += '</div>';
+  out += '<div class="card"><div class="card-h"><h3>ℹ️ قوانین مقام‌ها</h3></div>'+
+    '<p class="hint" style="font-size:.82rem">• هر حیوان تنها می‌تواند یک مقام اصلی داشته باشد.<br>'+
+    '• حیوان اسیر یا در حال آموزش نمی‌تواند مقام بگیرد.<br>'+
+    '• امپراتور بالاترین مقام کشور است.<br>'+
+    '• اثر هر مقام با سطح تجربه و قدرت حیوان افزایش می‌یابد.</p></div>';
+  return out;
+}
+/* =========================================================
+   رابط کاربری – صفحات (بخش ۲)
+   ========================================================= */
+
+/* =========================================================
+   صفحه ۷: اقتصاد و منابع
+   ========================================================= */
+function renderEconomy(){
+  var c = currentCountry();
+  var out = pTitle('💰','اقتصاد و منابع '+c.name,'تولید، تجارت، مالیات و حقوق');
+  var prod = production(c);
+  out += '<div class="card"><div class="card-h"><h3>🏦 خزانه کشور</h3></div>'+resPills(c)+
+    '<div class="divider"></div><div class="kpi-grid">'+
+    kpiCard('تولید غذا', '+'+fmt(prod.food)+'/روز','green','🍖')+
+    kpiCard('تولید آب', '+'+fmt(prod.water)+'/روز','blue','💧')+
+    kpiCard('تولید چوب', '+'+fmt(prod.wood)+'/روز','','🪵')+
+    kpiCard('تولید طلا', '+'+fmt(prod.gold)+'/روز','gold','🪙')+
+    '</div><div class="btn-row">'+
+    '<button class="btn btn-green" data-action="collect-tax">🪙 دریافت مالیات امروز</button>'+
+    '<button class="btn btn-blue" data-action="pay-salaries">💼 پرداخت حقوق ('+fmt(salaryEstimate(c))+' طلا)</button>'+
+    '</div></div>';
+  /* قیمت‌ها */
+  out += '<div class="card"><div class="card-h"><h3>🏷️ قیمت‌های بازار</h3><span class="sub">قابل تنظیم توسط مدیر کل</span></div>'+
+    '<div class="kpi-grid">'+
+    kpiCard('غذا', fmt(state.prices.food)+' طلا','','🍖')+
+    kpiCard('آب', fmt(state.prices.water)+' طلا','','💧')+
+    kpiCard('چوب', fmt(state.prices.wood)+' طلا','','🪵')+
+    '</div><p class="hint">قیمت خرید با احتساب کارمزد است. فروش حدود ۷۰٪ قیمت پایه درآمد دارد (با تاجر و قانون تجارت بیشتر می‌شود).</p></div>';
+  out += '<div class="grid2">';
+  /* خرید */
+  out += '<div class="card"><div class="card-h"><h3>🛒 خرید منابع</h3></div><form data-form="buy-res">'+
+    '<label>نوع منبع</label><select name="key"><option value="food">🍖 غذا</option><option value="water">💧 آب</option><option value="wood">🪵 چوب</option></select>'+
+    '<label>مقدار</label><input type="number" name="amount" min="1" value="10" required>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">خرید</button></div></form></div>';
+  /* فروش */
+  out += '<div class="card"><div class="card-h"><h3>🛍️ فروش منابع</h3></div><form data-form="sell-res">'+
+    '<label>نوع منبع</label><select name="key"><option value="food">🍖 غذا</option><option value="water">💧 آب</option><option value="wood">🪵 چوب</option></select>'+
+    '<label>مقدار</label><input type="number" name="amount" min="1" value="10" required>'+
+    '<div class="btn-row"><button class="btn btn-green" type="submit">فروش</button></div></form></div>';
+  out += '</div>';
+  /* مبادله */
+  out += '<div class="card"><div class="card-h"><h3>💱 تجارت بین کشورها (مبادله)</h3></div><form data-form="barter">'+
+    '<label>کشور مقصد</label><select name="target">'+countryOptions(c.id)+'</select>'+
+    '<div class="form-row">'+
+    '<div><label>آنچه می‌دهید</label><select name="giveKey"><option value="food">🍖 غذا</option><option value="water">💧 آب</option><option value="wood">🪵 چوب</option><option value="gold">🪙 طلا</option></select>'+
+    '<input type="number" name="giveAmt" min="1" value="20" placeholder="مقدار"></div>'+
+    '<div><label>آنچه می‌گیرید</label><select name="getKey"><option value="gold">🪙 طلا</option><option value="food">🍖 غذا</option><option value="water">💧 آب</option><option value="wood">🪵 چوب</option></select>'+
+    '<input type="number" name="getAmt" min="1" value="15" placeholder="مقدار"></div>'+
+    '</div><p class="hint">کارمزد مبادله ۵٪ است که با قانون تجارت، بازار و تاجر کاهش می‌یابد. منابع هر دو طرف پیش از انجام بررسی می‌شوند.</p>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">انجام مبادله</button></div></form></div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۸: ساختمان‌ها
+   ========================================================= */
+function renderBuildings(){
+  var c = currentCountry();
+  var out = pTitle('🏗️','ساختمان‌ها '+c.name,'ساخت و ساز با اثر واقعی بر اقتصاد و دفاع');
+  out += '<div class="card"><div class="card-h"><h3>🔨 ساخت ساختمان جدید</h3><span class="sub">وزیر ساخت‌وساز و مهندسان هزینه را کم می‌کنند</span></div><div class="grid3">';
+  for(var bid in BUILDINGS){
+    var b = BUILDINGS[bid];
+    var cost = buildingCost(c, bid);
+    var days = buildingDays(c, bid);
+    out += '<div class="mini-card"><div class="m-title">'+b.emoji+' '+esc(b.name)+'</div>'+
+      '<div class="m-desc">'+esc(b.effect)+'<br>⏱ '+fa(days)+' روز<br>هزینه: '+costsText(cost)+'</div>'+
+      '<button class="btn btn-sm btn-gold" data-action="start-building" data-type="'+bid+'">ساخت</button></div>';
+  }
+  out += '</div></div>';
+  out += '<div class="card"><div class="card-h"><h3>🏛️ ساختمان‌های کشور</h3><span class="sub">'+fa(c.buildings.length)+' مورد</span></div>';
+  if(!c.buildings.length) out += emptyState('🏗️','هنوز ساختمانی ساخته نشده است');
+  else{
+    out += '<div class="table-wrap"><table class="data"><thead><tr><th>ساختمان</th><th>وضعیت</th><th>پیشرفت</th><th>اثر</th></tr></thead><tbody>';
+    for(var i=0;i<c.buildings.length;i++){
+      var bb = c.buildings[i];
+      var def = BUILDINGS[bb.type];
+      var st = bb.status==='active' ? '<span class="tag tag-green">فعال</span>' : '<span class="tag tag-gold">در حال ساخت ('+fa(bb.daysLeft)+' روز)</span>';
+      var pct = bb.status==='active' ? 100 : Math.round((bb.totalDays-bb.daysLeft)/bb.totalDays*100);
+      out += '<tr><td>'+def.emoji+' '+esc(def.name)+'</td><td>'+st+'</td><td style="min-width:110px">'+progressBar(pct, bb.status==='active'?'':'gold')+'</td><td>'+esc(def.effect)+'</td></tr>';
+    }
+    out += '</tbody></table></div>';
+  }
+  out += '</div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۹: جنگ و عملیات
+   ========================================================= */
+function renderWar(){
+  var c = currentCountry();
+  var out = pTitle('⚔️','جنگ و عملیات '+c.name,'نبرد با محاسبه امتیاز — بدون خشونت واقعی');
+  /* اعلام جنگ */
+  out += '<div class="card"><div class="card-h"><h3>📢 اعلام جنگ</h3></div><form data-form="declare-war">'+
+    '<div class="form-row">'+
+    '<div><label>کشور هدف</label><select name="target">'+countryOptions(c.id)+'</select></div>'+
+    '<div><label>نوع جنگ</label><select name="type">';
+  for(var wt in WAR_TYPES) out += '<option value="'+wt+'">'+WAR_TYPES[wt].emoji+' '+WAR_TYPES[wt].name+'</option>';
+  out += '</select></div></div><div class="btn-row"><button class="btn btn-red" type="submit">اعلام جنگ</button></div></form>'+
+    '<div class="divider"></div><div class="grid3">';
+  for(var wt2 in WAR_TYPES){
+    out += '<div class="mini-card"><div class="m-title">'+WAR_TYPES[wt2].emoji+' '+esc(WAR_TYPES[wt2].name)+'</div><div class="m-desc">'+esc(WAR_TYPES[wt2].desc)+'</div></div>';
+  }
+  out += '</div></div>';
+  /* قدرت‌ها */
+  out += '<div class="card"><div class="card-h"><h3>📊 محاسبه قدرت جنگ</h3></div>'+
+    '<div class="kpi-grid">'+
+    kpiCard('حمله شما', fmt(calcAttack(c)),'red','⚔️')+
+    kpiCard('دفاع شما', fmt(calcDefense(c)),'blue','🛡️')+
+    '</div><p class="hint">فرمول: هر رزمنده ۲ امتیاز حمله | هر نگهبان ۳ امتیاز دفاع | هر قلعه ۵ و هر برج ۳ امتیاز دفاع | هر ۵ واحد غذا یا طلا ۱ امتیاز پشتیبانی | فرمانده و وزیر جنگ طبق مهارت امتیاز اضافه می‌کنند. شانس تصادفی محدود (۱۰٪) نیز اعمال می‌شود تا کشور ضعیف‌تر همیشه بازنده نباشد.</p></div>';
+  /* جنگ‌های اعلام‌شده */
+  out += '<div class="card"><div class="card-h"><h3>🗡️ جنگ‌های در انتظار اجرا</h3></div>';
+  var anyW = false;
+  for(var i=0;i<state.wars.length;i++){
+    var w = state.wars[i];
+    if(w.status!=='declared') continue;
+    anyW = true;
+    if(w.attacker!==c.id && w.defender!==c.id && state.session.currentPlayer!=='navid') continue;
+    var A = getCountry(w.attacker), D = getCountry(w.defender);
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+A.flag+' '+esc(A.name)+' ⚔️ '+D.flag+' '+esc(D.name)+'</div>'+
+      '<div class="li-sub">'+WAR_TYPES[w.type].emoji+' '+esc(WAR_TYPES[w.type].name)+' — اعلام در روز '+fa(w.day)+'<br>'+
+      'حمله '+fa(calcAttack(A))+' ('+fa(Math.round(calcAttack(A)*0.9))+'~'+fa(Math.round(calcAttack(A)*1.1))+') در برابر دفاع '+fa(calcDefense(D))+'</div></div>'+
+      '<div class="cell-actions">'+
+      ((w.attacker===c.id||isAdmin())?'<button class="btn btn-sm btn-red" data-action="execute-war" data-id="'+w.id+'">اجرا</button>':'')+
+      (isAdmin()?'<button class="btn btn-sm btn-ghost" data-action="cancel-war" data-id="'+w.id+'">لغو (مدیر)</button>':'')+
+      '</div></div>';
+  }
+  if(!anyW) out += emptyState('🕊️','جنگ اعلام‌شده‌ای در جریان نیست');
+  out += '</div>';
+  /* تاریخچه جنگ */
+  out += '<div class="card"><div class="card-h"><h3>📜 تاریخچه جنگ‌ها</h3></div>';
+  var wars = state.wars.filter(function(w){ return w.status==='finished'; }).slice(0,8);
+  if(!wars.length) out += emptyState('⚔️','هنوز جنگی اجرا نشده است');
+  else{
+    for(var j=0;j<wars.length;j++){
+      var ww = wars[j];
+      var win = getCountry(ww.result.winner), los = getCountry(ww.result.loser);
+      out += '<div class="history-item war"><span class="h-day">روز '+fa(ww.result.day)+'</span> — '+
+        esc(getCountry(ww.attacker).name)+' ⚔️ '+esc(getCountry(ww.defender).name)+' ('+esc(WAR_TYPES[ww.type].name)+')<br>'+
+        '🏆 برنده: <b>'+esc(win.name)+'</b> | بازنده: '+esc(los.name)+'<br>'+
+        'قدرت حمله '+fa(ww.result.atkRoll)+' در برابر دفاع '+fa(ww.result.defRoll)+' — غنیمت: '+esc(ww.result.spoils.text)+'</div>';
+    }
+  }
+  out += '</div>';
+  /* عملیات */
+  out += '<div class="card"><div class="card-h"><h3>🕵️ عملیات ویژه</h3><span class="sub">سقف روزانه: '+fa(c.dailyOps)+' از ۳</span></div><form data-form="start-op">'+
+    '<div class="form-row">'+
+    '<div><label>نوع عملیات</label><select name="type" id="op-type" data-action="op-preview">';
+  for(var ok in OPS) out += '<option value="'+ok+'">'+OPS[ok].emoji+' '+OPS[ok].name+'</option>';
+  out += '</select></div>'+
+    '<div><label>کشور هدف</label><select name="target">'+countryOptions(c.id)+'</select></div>'+
+    '</div><div id="op-info" class="hint" style="margin-top:9px"></div>'+
+    '<div class="btn-row"><button class="btn btn-blue" type="submit">شروع عملیات</button></div></form>'+
+    '<div class="divider"></div><div class="grid3">';
+  for(var ok2 in OPS){
+    var op = OPS[ok2];
+    out += '<div class="mini-card"><div class="m-title">'+op.emoji+' '+esc(op.name)+'</div>'+
+      '<div class="m-desc">'+esc(op.desc)+'<br>⏱ '+fa(op.days)+' روز | هزینه: '+costsText(op.cost)+'<br>شانس پایه: '+fa(op.baseChance)+'٪</div></div>';
+  }
+  out += '</div><p class="hint">شانس موفقیت با جاسوس‌ها، رئیس جاسوسی و مرکز جاسوسی افزایش و با دفاع دشمن کاهش می‌یابد. نتیجه هر عملیات در تاریخچه ثبت می‌شود.</p></div>';
+  /* عملیات‌های در انتظار */
+  out += '<div class="card"><div class="card-h"><h3>⏳ عملیات‌های در انتظار نتیجه</h3></div>';
+  var pend = state.pendingOps.filter(function(p){ return p.by===c.id || p.target===c.id; });
+  if(!pend.length) out += emptyState('✅','عملیات معلقی وجود ندارد');
+  else for(var k=0;k<pend.length;k++){
+    var pp = pend[k];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+OPS[pp.type].emoji+' '+esc(OPS[pp.type].name)+' — '+esc(getCountry(pp.by).name)+' ← '+esc(getCountry(pp.target).name)+'</div>'+
+      '<div class="li-sub">نتیجه در روز '+fa(pp.resolveDay)+' اعلام می‌شود</div></div></div>';
+  }
+  out += '</div>';
+  /* آخرین نتایج عملیات */
+  var logs = state.opsLog.filter(function(o){ return o.by===c.id || o.target===c.id; }).slice(0,6);
+  if(logs.length){
+    out += '<div class="card"><div class="card-h"><h3>📋 آخرین نتایج عملیات</h3></div>';
+    for(var m=0;m<logs.length;m++){
+      var lg = logs[m];
+      out += '<div class="history-item"><span class="h-day">روز '+fa(lg.day)+'</span> — '+OPS[lg.type].emoji+' '+esc(OPS[lg.type].name)+
+        ' ('+esc(getCountry(lg.by).name)+' ← '+esc(getCountry(lg.target).name)+'): '+
+        (lg.success?'<b style="color:#8fe3ab">موفق</b>':'<b style="color:#ff8a80">ناموفق</b>')+' — '+esc(lg.detail)+'</div>';
+    }
+    out += '</div>';
+  }
+  return out;
+}
+function updateOpPreview(){
+  var el = $('#op-info');
+  var sel = $('#op-type');
+  if(!el || !sel) return;
+  var op = OPS[sel.value];
+  var c = currentCountry();
+  var targetSel = $('select[name=target]', el.closest ? el.closest('form') : null);
+  el.innerHTML = '📌 '+esc(op.desc)+'<br>⏱ مدت: '+fa(op.days)+' روز | هزینه: '+costsText(op.cost)+
+    ' | شانس تقریبی موفقیت: <b style="color:var(--gold2)">'+fa(op.baseChance)+'٪ پایه</b>';
+}
+
+/* =========================================================
+   صفحه ۱۰: اسیران
+   ========================================================= */
+function renderPrisoners(){
+  var c = currentCountry();
+  var out = pTitle('⛓️','اسیران '+c.name,'اسیرگیری فقط از طریق جنگ و عملیات ممکن است');
+  var held = prisonersOf(c);
+  out += '<div class="card"><div class="card-h"><h3>🔒 اسیران نزد ما</h3><span class="sub">'+fa(held.length)+' اسیر</span></div>';
+  if(!held.length) out += emptyState('🕊️','اسیری نزد شما نیست');
+  else{
+    out += '<div class="table-wrap"><table class="data"><thead><tr><th>نام</th><th>گونه</th><th>قدرت</th><th>کشور</th><th>عملیات</th></tr></thead><tbody>';
+    for(var i=0;i<held.length;i++){
+      var a = held[i];
+      out += '<tr><td><b>'+esc(a.name)+'</b></td><td>'+findSpecies(a.speciesId).emoji+' '+esc(findSpecies(a.speciesId).name)+'</td>'+
+        '<td>'+fa(a.currentPower)+'</td><td>'+nationBadge(a.countryId)+'</td>'+
+        '<td><div class="cell-actions">'+
+        '<button class="btn btn-xs btn-green" data-action="free-prisoner" data-id="'+a.id+'">آزادی</button>'+
+        '<button class="btn btn-xs btn-gold" data-action="pay-release" data-id="'+a.id+'">دریافت منابع و آزادی</button>'+
+        '</div></td></tr>';
+    }
+    out += '</tbody></table></div>';
+  }
+  out += '<p class="hint">📌 هیچ بازیکنی حق ندارد مهره را از دست دیگری بقاپد؛ اسیرگیری فقط نتیجه عملیات یا جنگ است.</p></div>';
+  /* اسیران ما نزد دیگران */
+  var lost = myCapturedAnimals(c);
+  out += '<div class="card"><div class="card-h"><h3>😢 اسیران ما نزد دیگران</h3><span class="sub">'+fa(lost.length)+' مورد</span></div>';
+  if(!lost.length) out += emptyState('☀️','هیچ‌یک از حیوانات شما اسیر نیست');
+  else{
+    for(var j=0;j<lost.length;j++){
+      var b = lost[j];
+      out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(b.name)+' ('+esc(findSpecies(b.speciesId).name)+')</div>'+
+        '<div class="li-sub">اسیر '+esc(getCountry(b.prisonerOf)?getCountry(b.prisonerOf).name:'دشمن')+' — قدرت '+fa(b.currentPower)+'</div></div>'+
+        '<button class="btn btn-xs btn-blue" data-action="nav" data-page="war">عملیات نجات</button></div>';
+    }
+  }
+  out += '</div>';
+  /* مبادله */
+  out += '<div class="card"><div class="card-h"><h3>🔄 مبادله اسیر</h3></div><form data-form="exchange-prisoners">'+
+    '<div class="form-row"><div><label>اسیران ما (نزد دشمن — چند انتخابی)</label><select name="mine" multiple size="4" style="height:auto">';
+  for(var k=0;k<lost.length;k++) out += '<option value="'+lost[k].id+'">'+esc(lost[k].name)+' (نزد '+esc(getCountry(lost[k].prisonerOf)?getCountry(lost[k].prisonerOf).name:'?')+')</option>';
+  out += '</select></div><div><label>اسیران دشمن (نزد ما — چند انتخابی)</label><select name="theirs" multiple size="4" style="height:auto">';
+  for(var m=0;m<held.length;m++) out += '<option value="'+held[m].id+'">'+esc(held[m].name)+' ('+esc(getCountry(held[m].countryId).name)+')</option>';
+  out += '</select></div></div>'+
+    '<p class="hint">برای مبادله، از هر دو فهرست حداقل یک اسیر انتخاب کنید. اسیران به صورت یک‌به‌یک مبادله می‌شوند.</p>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">انجام مبادله</button></div></form></div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۱۱: قانون‌گذاری
+   ========================================================= */
+function renderLaws(){
+  var c = currentCountry();
+  var out = pTitle('📜','مجلس قانون‌گذاری '+c.name,'پیشنهاد، تصویب، اصلاح و لغو قوانین');
+  out += '<div class="card"><div class="card-h"><h3>➕ پیشنهاد قانون جدید</h3></div><form data-form="propose-law">'+
+    '<label>نام قانون</label><input type="text" name="name" placeholder="مثلاً: قانون مالیات ملی" required>'+
+    '<label>متن قانون</label><textarea name="text" placeholder="متن کامل قانون را بنویسید..." required></textarea>'+
+    '<div class="form-row">'+
+    '<div><label>دسته‌بندی</label><select name="category">';
+  for(var i=0;i<LAW_CATS.length;i++) out += '<option value="'+LAW_CATS[i]+'">'+LAW_CATS[i]+'</option>';
+  out += '</select></div><div><label>اثر واقعی قانون</label><select name="effect">';
+  for(var ek in LAW_EFFECTS) out += '<option value="'+ek+'">'+LAW_EFFECTS[ek].emoji+' '+LAW_EFFECTS[ek].name+' — '+LAW_EFFECTS[ek].desc+'</option>';
+  out += '</select></div></div>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">تصویب و ابلاغ</button></div></form></div>';
+  /* قوانین فعال */
+  out += '<div class="card"><div class="card-h"><h3>✅ قوانین فعال</h3><span class="sub">'+fa(c.laws.filter(function(l){return l.status==='active';}).length)+' قانون</span></div>';
+  var active = c.laws.filter(function(l){ return l.status==='active'; });
+  if(!active.length) out += emptyState('📜','قانون فعالی وجود ندارد');
+  else for(var j=0;j<active.length;j++){
+    var law = active[j];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(law.name)+' <span class="tag tag-blue">'+esc(law.category)+'</span></div>'+
+      '<div class="li-sub">'+esc(law.text)+'<br>اثر: '+LAW_EFFECTS[law.effect].emoji+' '+esc(LAW_EFFECTS[law.effect].desc)+' | تصویب: روز '+fa(law.day)+
+      (law.amendments.length?' | '+fa(law.amendments.length)+' اصلاح':'')+'</div></div>'+
+      '<div class="cell-actions">'+
+      '<button class="btn btn-xs btn-dark" data-action="amend-law" data-id="'+law.id+'">اصلاح</button>'+
+      '<button class="btn btn-xs btn-red" data-action="cancel-law" data-id="'+law.id+'">لغو</button>'+
+      '</div></div>';
+  }
+  out += '</div>';
+  /* تاریخچه قوانین */
+  out += '<div class="card"><div class="card-h"><h3>🗂 تاریخچه قوانین</h3></div>';
+  var hist = c.laws.filter(function(l){ return l.status!=='active'; });
+  if(!hist.length) out += emptyState('🗂','قانون رد یا لغو شده‌ای ثبت نشده است');
+  else for(var k=0;k<hist.length;k++){
+    var lh = hist[k];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(lh.name)+'</div>'+
+      '<div class="li-sub">'+esc(lh.text)+'</div></div>'+
+      (lh.status==='rejected'?'<span class="tag tag-red">رد شد</span>':'<span class="tag tag-gray">لغو شد</span>')+'</div>';
+  }
+  out += '</div>';
+  /* قوانین عمومی */
+  out += '<div class="card"><div class="card-h"><h3>🌐 قوانین عمومی بازی (مدیر کل)</h3></div>';
+  if(!state.globalLaws.length) out += emptyState('🌐','قانون عمومی ثبت نشده است');
+  else for(var m=0;m<state.globalLaws.length;m++){
+    var gl = state.globalLaws[m];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(gl.name)+' <span class="tag tag-gold">عمومی</span></div>'+
+      '<div class="li-sub">'+esc(gl.text)+' | اثر: '+esc(LAW_EFFECTS[gl.effect].desc)+'</div></div>'+
+      (gl.status==='active'?'<span class="tag tag-green">فعال</span>':'<span class="tag tag-gray">لغو شد</span>')+'</div>';
+  }
+  out += '</div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۱۲: تاریخچه و آمار
+   ========================================================= */
+function renderHistory(){
+  var c = currentCountry();
+  var out = pTitle('📚','تاریخچه و آمار '+c.name,'دفتر تاریخچه مستقل کشور');
+  out += '<div class="card"><div class="card-h"><h3>📊 آمار کلی</h3></div><div class="kpi-grid">'+
+    kpiCard('تعداد جنگ‌ها', fmt(c.stats.wars),'red','⚔️')+
+    kpiCard('پیروزی‌ها', fmt(c.stats.wins),'green','🏆')+
+    kpiCard('شکست‌ها', fmt(c.stats.losses),'red','💀')+
+    kpiCard('عملیات موفق', fmt(c.stats.opsSuccess)+' / '+fmt(c.stats.ops),'blue','🎯')+
+    kpiCard('تعداد حیوانات', fmt(c.animals.length),'','🐾')+
+    kpiCard('رزمندگان', fmt(countJob(c,'warrior')),'red','🗡️')+
+    kpiCard('اسیران نزد ما', fmt(prisonersOf(c).length),'gold','⛓️')+
+    kpiCard('مجموع غنیمت‌ها', fmt(c.stats.spoils),'gold','💰')+
+    '</div></div>';
+  out += '<div class="card"><div class="card-h"><h3>📖 دفتر تاریخچه</h3>'+
+    '<select id="history-filter" data-action="history-filter" style="width:auto; padding:7px 10px; font-size:.78rem">'+
+    '<option value="all">همه رویدادها</option><option value="war">جنگ‌ها</option><option value="ops">عملیات</option>'+
+    '<option value="economy">اقتصاد</option><option value="law">قوانین</option><option value="training">آموزش</option>'+
+    '<option value="prison">اسرا</option><option value="event">رویدادها</option><option value="dip">دیپلماسی</option></select></div>'+
+    '<div id="history-list">';
+  if(!c.history.length) out += emptyState('📭','تاریخچه‌ای ثبت نشده است');
+  else for(var i=0;i<Math.min(40,c.history.length);i++) out += historyItem(c.history[i]);
+  out += '</div></div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۱۳: چالش‌ها
+   ========================================================= */
+function renderChallenges(){
+  var c = currentCountry();
+  var out = pTitle('🎯','چالش‌های '+c.name,'هر روز یک چالش اختصاصی با پاداش منابع');
+  out += challengeCardHtml(c);
+  out += '<div class="card"><div class="card-h"><h3>🏆 چالش‌های تکمیل‌شده</h3></div>';
+  if(!c.challengeHistory.length) out += emptyState('🎯','هنوز چالشی تکمیل نشده است');
+  else for(var i=0;i<Math.min(15,c.challengeHistory.length);i++){
+    var ch = c.challengeHistory[i];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(ch.name)+'</div>'+
+      '<div class="li-sub">روز '+fa(ch.day)+' | سختی: '+DIFF_NAMES[ch.diff]+' | پاداش: '+costsText(ch.reward)+'</div></div>'+
+      '<span class="tag tag-green">✔ تکمیل شد</span></div>';
+  }
+  out += '</div>';
+  out += '<div class="card"><div class="card-h"><h3>ℹ️ راهنمای چالش‌ها</h3></div>'+
+    '<p class="hint" style="font-size:.82rem">چالش‌ها با چهار سطح سختی طراحی می‌شوند:<br>'+
+    '🟢 آسان: پاداش کم، هدف ساده (مثل جمع‌آوری غذا)<br>'+
+    '🔵 متوسط: پاداش متوسط (مثل ساخت برج یا پیروزی در عملیات)<br>'+
+    '🔴 سخت: پاداش زیاد (مثل تولید طلای زیاد)<br>'+
+    '🟡 ویژه: پاداش بزرگ (مثل پیروزی در جنگ)<br><br>'+
+    'پیشرفت چالش‌ها به صورت خودکار با فعالیت‌های واقعی شما (آموزش، ساخت، تجارت، عملیات، جنگ و تولید) ثبت می‌شود.</p></div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۱۴: رویدادها
+   ========================================================= */
+function renderEvents(){
+  var c = currentCountry();
+  var out = pTitle('⚡','رویدادهای '+c.name,'اتفاقات تصادفی با اثر واقعی بر کشور');
+  out += '<div class="card"><div class="card-h"><h3>🌀 رویدادهای فعال</h3></div>';
+  if(!c.effects.length) out += emptyState('☀️','رویداد فعالی وجود ندارد');
+  else for(var i=0;i<c.effects.length;i++){
+    var e = c.effects[i];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+(e.emoji||'⚡')+' '+esc(e.name)+'</div>'+
+      '<div class="li-sub">'+esc(e.desc||'')+'</div></div><span class="tag tag-gold">'+fa(e.daysLeft)+' روز</span></div>';
+  }
+  out += '</div>';
+  out += '<div class="card"><div class="card-h"><h3>📋 گزارش رویدادها</h3></div>';
+  var logs = state.eventsLog.filter(function(e){ return e.country===c.id; }).slice(0,12);
+  if(!logs.length) out += emptyState('📭','رویدادی ثبت نشده است');
+  else for(var j=0;j<logs.length;j++){
+    var lg = logs[j];
+    out += '<div class="history-item"><span class="h-day">روز '+fa(lg.day)+'</span> — '+lg.emoji+' <b>'+esc(lg.name)+'</b>: '+esc(lg.detail)+'</div>';
+  }
+  out += '</div>';
+  out += '<div class="card"><div class="card-h"><h3>🌍 انواع رویدادهای بازی</h3></div><div class="grid3">';
+  for(var k=0;k<EVENT_DEFS.length;k++){
+    var ev = EVENT_DEFS[k];
+    out += '<div class="mini-card"><div class="m-title">'+ev.emoji+' '+esc(ev.name)+'</div><div class="m-desc">'+esc(ev.desc)+'</div></div>';
+  }
+  out += '</div><p class="hint">رویدادهای تصادفی هر روز با احتمال مشخصی برای هر کشور رخ می‌دهند. مدیر کل نیز می‌تواند رویداد دلخواه را اعمال کند.</p></div>';
+  return out;
+}
+
+/* =========================================================
+   صفحه ۱۵: دیپلماسی
+   ========================================================= */
+function renderDiplomacy(){
+  var c = currentCountry();
+  var out = pTitle('🤝','دیپلماسی '+c.name,'پیمان‌ها، پیشنهادها و نامه‌های رسمی');
+  out += '<div class="card"><div class="card-h"><h3>📨 ارسال پیشنهاد</h3></div><form data-form="propose-treaty">'+
+    '<div class="form-row">'+
+    '<div><label>کشور مقصد</label><select name="target">'+countryOptions(c.id)+'</select></div>'+
+    '<div><label>نوع پیشنهاد</label><select name="type">';
+  for(var tt in TREATY_TYPES) out += '<option value="'+tt+'">'+TREATY_TYPES[tt].emoji+' '+TREATY_TYPES[tt].name+'</option>';
+  out += '</select></div></div>'+
+    '<label>توضیحات (اختیاری)</label><textarea name="text" placeholder="متن پیشنهاد یا شرایط..."></textarea>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">ارسال پیشنهاد</button></div></form></div>';
+  /* پیشنهادهای دریافتی */
+  out += '<div class="card"><div class="card-h"><h3>📥 پیشنهادهای دریافتی</h3></div>';
+  var incoming = state.proposals.filter(function(p){ return p.to===c.id && p.status==='pending'; });
+  if(!incoming.length) out += emptyState('📭','پیشنهاد در انتظاری نیست');
+  else for(var i=0;i<incoming.length;i++){
+    var p = incoming[i];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+TREATY_TYPES[p.type].emoji+' '+esc(TREATY_TYPES[p.type].name)+' از '+nationBadge(p.from)+'</div>'+
+      '<div class="li-sub">روز '+fa(p.day)+(p.text?' — '+esc(p.text):'')+'</div></div>'+
+      '<div class="cell-actions">'+
+      '<button class="btn btn-xs btn-green" data-action="accept-proposal" data-id="'+p.id+'">پذیرش</button>'+
+      '<button class="btn btn-xs btn-red" data-action="reject-proposal" data-id="'+p.id+'">رد</button>'+
+      '</div></div>';
+  }
+  out += '</div>';
+  /* پیشنهادهای ارسالی */
+  out += '<div class="card"><div class="card-h"><h3>📤 پیشنهادهای ارسالی</h3></div>';
+  var outgoing = state.proposals.filter(function(p){ return p.from===c.id; }).slice(0,10);
+  if(!outgoing.length) out += emptyState('📭','پیشنهادی ارسال نشده است');
+  else for(var j=0;j<outgoing.length;j++){
+    var q = outgoing[j];
+    var stTag = q.status==='pending' ? '<span class="tag tag-gold">در انتظار</span>' : q.status==='accepted' ? '<span class="tag tag-green">پذیرفته شد</span>' : '<span class="tag tag-red">رد شد</span>';
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+TREATY_TYPES[q.type].emoji+' '+esc(TREATY_TYPES[q.type].name)+' ← '+nationBadge(q.to)+'</div>'+
+      '<div class="li-sub">روز '+fa(q.day)+(q.text?' — '+esc(q.text):'')+'</div></div>'+stTag+'</div>';
+  }
+  out += '</div>';
+  /* نامه‌ها */
+  out += '<div class="card"><div class="card-h"><h3>🕊️ ارسال نامه با نامه‌رسان مصون</h3></div>'+
+    '<div class="list-item" style="border-color:var(--gold-dim)"><div class="li-main">'+
+    '<div class="li-title">🛡️ قانون مصونیت نامه‌رسانان</div>'+
+    '<div class="li-sub">حیوان نامه‌رسان مصونیت کامل دارد. هیچ کشوری حق دستگیری یا اسیر کردن نامه‌رسان را ندارد؛ کشور مقصد حق بازرسی پیام را ندارد و نقض این قانون تخلف بین‌المللی محسوب می‌شود.</div>'+
+    '</div></div>'+
+    '<form data-form="send-letter">'+
+    '<div class="form-row">'+
+    '<div><label>نامه‌رسان (باید شغل نامه‌رسانی داشته باشد)</label><select name="messenger">'+animalOptions(c,true,null,'messenger')+'</select></div>'+
+    '<div><label>کشور مقصد</label><select name="target">'+countryOptions(c.id)+'</select></div>'+
+    '</div>'+
+    '<label>متن نامه</label><textarea name="text" placeholder="متن پیام رسمی..." required></textarea>'+
+    '<div class="btn-row"><button class="btn btn-blue" type="submit">ارسال نامه</button></div></form>'+
+    '<p class="hint">💡 اگر نامه‌رسان ندارید، ابتدا در بخش آموزش، یک حیوان را برای شغل «نامه‌رسان» آموزش دهید.</p></div>';
+  /* صندوق نامه‌ها */
+  out += '<div class="card"><div class="card-h"><h3>📬 نامه‌های دریافتی و ارسالی</h3></div>';
+  var msgs = state.messages.filter(function(m){ return m.from===c.id || m.to===c.id; }).slice(0,10);
+  if(!msgs.length) out += emptyState('📭','نامه‌ای رد و بدل نشده است');
+  else for(var k=0;k<msgs.length;k++){
+    var m2 = msgs[k];
+    out += '<div class="history-item"><span class="h-day">روز '+fa(m2.day)+'</span> — '+(m2.from===c.id?'ارسال به '+esc(getCountry(m2.to).name):'دریافت از '+esc(getCountry(m2.from).name))+
+      ' | نامه‌رسان: '+esc(m2.messengerName)+' <span class="tag tag-green">مصون</span><br>'+esc(m2.text)+'</div>';
+  }
+  out += '</div>';
+  return out;
+}
+/* =========================================================
+   رابط کاربری – صفحات (بخش ۳): مدیر کل و تنظیمات
+   ========================================================= */
+
+function renderAdmin(){
+  if(state.session.currentPlayer!=='navid'){
+    return pTitle('🔒','پنل مدیر کل','این بخش فقط برای نوید (مدیر کل) است')+
+      '<div class="card">'+emptyState('🔒','برای دسترسی، از منوی بالای صفحه به حساب «نوید (مدیر کل)» وارد شوید')+'</div>';
+  }
+  var out = pTitle('🛠️','پنل مدیریت کل — نوید','مدیریت کامل بازی');
+  /* کنترل روز */
+  out += '<div class="card hero"><div class="big">🗓 کنترل روز بازی — روز '+fa(state.day)+'</div>'+
+    '<p style="color:var(--text2); margin-top:8px; line-height:2.1">با پایان روز: آموزش‌ها و ساختمان‌ها پیش می‌روند، منابع تولید می‌شوند، حقوق پرداخت می‌شود، چالش‌ها و رویدادهای جدید ساخته می‌شوند و عملیات‌های معلق اجرا می‌شوند.</p>'+
+    '<div class="btn-row"><button class="btn btn-gold" data-action="advance-day">☀️ پایان روز و شروع روز جدید</button></div></div>';
+  /* خلاصه کشورها + ویرایش منابع */
+  out += '<div class="card"><div class="card-h"><h3>🌍 مدیریت کشورها و منابع</h3></div>';
+  for(var cid in state.countries){
+    var c = state.countries[cid];
+    out += '<div class="list-item" style="flex-direction:column; align-items:stretch">'+
+      '<div class="li-title" style="margin-bottom:8px">'+c.flag+' '+esc(c.name)+' — جمعیت '+fmt(c.population)+' | حیوانات '+fa(c.animals.length)+' | حمله '+fa(calcAttack(c))+' | دفاع '+fa(calcDefense(c))+'</div>'+
+      '<form data-form="admin-set-res"><input type="hidden" name="cid" value="'+cid+'">'+
+      '<div class="form-row">'+
+      '<div><label>🍖 غذا</label><input type="number" name="food" min="0" value="'+c.treasury.food+'"></div>'+
+      '<div><label>💧 آب</label><input type="number" name="water" min="0" value="'+c.treasury.water+'"></div>'+
+      '<div><label>🪵 چوب</label><input type="number" name="wood" min="0" value="'+c.treasury.wood+'"></div>'+
+      '<div><label>🪙 طلا</label><input type="number" name="gold" min="0" value="'+c.treasury.gold+'"></div>'+
+      '</div><div class="btn-row"><button class="btn btn-sm btn-gold" type="submit">ذخیره منابع '+esc(c.name)+'</button>'+
+      '<button class="btn btn-sm btn-dark" type="button" data-action="admin-view-country" data-cid="'+cid+'">مشاهده کشور</button>'+
+      '</div></form></div>';
+  }
+  out += '</div>';
+  /* آمار کلی */
+  var rep = adminReport();
+  out += '<div class="card"><div class="card-h"><h3>📊 گزارش کل بازی</h3></div><div class="table-wrap"><table class="data"><thead><tr>'+
+    '<th>کشور</th><th>جمعیت</th><th>حیوانات</th><th>اسیران</th><th>حمله</th><th>دفاع</th><th>جنگ‌ها</th><th>برد/باخت</th><th>عملیات موفق</th><th>غنیمت</th>'+
+    '</tr></thead><tbody>';
+  for(var i=0;i<rep.length;i++){
+    var r = rep[i];
+    out += '<tr><td><b>'+esc(r.name)+'</b></td><td>'+fmt(r.population)+'</td><td>'+fmt(r.animals)+'</td><td>'+fmt(r.prisoners)+'</td>'+
+      '<td>'+fmt(r.attack)+'</td><td>'+fmt(r.defense)+'</td><td>'+fmt(r.wars)+'</td><td>'+fmt(r.wins)+' / '+fmt(r.losses)+'</td>'+
+      '<td>'+fmt(r.opsSuccess)+' / '+fmt(r.ops)+'</td><td>'+fmt(r.spoils)+'</td></tr>';
+  }
+  out += '</tbody></table></div></div>';
+  /* افزودن/حذف حیوان */
+  out += '<div class="grid2">';
+  out += '<div class="card"><div class="card-h"><h3>🐾 افزودن حیوان</h3></div><form data-form="admin-add-animal">'+
+    '<label>کشور</label><select name="cid">';
+  for(var cid2 in state.countries) out += '<option value="'+cid2+'">'+esc(state.countries[cid2].name)+'</option>';
+  out += '</select><label>نام</label><input type="text" name="name" required>'+
+    '<label>گونه</label><select name="species">'+speciesOptions()+'</select>'+
+    '<div class="btn-row"><button class="btn btn-green" type="submit">افزودن</button></div></form></div>';
+  out += '<div class="card"><div class="card-h"><h3>💪 تغییر قدرت حیوان</h3></div><form data-form="admin-set-power">'+
+    '<label>حیوان</label><select name="animal">'+allAnimalsOptions()+'</select>'+
+    '<label>قدرت جدید (۱ تا ۲۰۰)</label><input type="number" name="power" min="1" max="200" value="60" required>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">اعمال قدرت</button>'+
+    '<button class="btn btn-red" type="button" data-action="admin-delete-animal-pick">حذف حیوان انتخاب‌شده</button></div></form></div>';
+  out += '</div>';
+  /* قدرت پایه گونه‌ها */
+  out += '<div class="card"><div class="card-h"><h3>🧬 ویرایش قدرت پایه گونه‌ها</h3></div><div class="grid3">';
+  for(var s=0;s<state.species.length;s++){
+    var sp = state.species[s];
+    out += '<div class="mini-card"><div class="m-title">'+sp.emoji+' '+esc(sp.name)+'</div>'+
+      '<form data-form="admin-species-power"><input type="hidden" name="species" value="'+sp.id+'">'+
+      '<input type="number" name="power" min="1" max="200" value="'+sp.basePower+'">'+
+      '<button class="btn btn-sm btn-dark" type="submit" style="margin-top:7px">ذخیره</button></form></div>';
+  }
+  out += '</div></div>';
+  /* قیمت‌ها */
+  out += '<div class="card"><div class="card-h"><h3>🏷️ تنظیم قیمت منابع</h3></div><form data-form="admin-prices">'+
+    '<div class="form-row">'+
+    '<div><label>🍖 غذا</label><input type="number" name="food" step="0.1" min="0.1" value="'+state.prices.food+'"></div>'+
+    '<div><label>💧 آب</label><input type="number" name="water" step="0.1" min="0.1" value="'+state.prices.water+'"></div>'+
+    '<div><label>🪵 چوب</label><input type="number" name="wood" step="0.1" min="0.1" value="'+state.prices.wood+'"></div>'+
+    '</div><div class="btn-row"><button class="btn btn-gold" type="submit">ذخیره قیمت‌ها</button></div></form></div>';
+  /* رویداد دستی */
+  out += '<div class="grid2">';
+  out += '<div class="card"><div class="card-h"><h3">⚡ اعمال رویداد</h3></div><form data-form="admin-event">'+
+    '<label>کشور</label><select name="cid">';
+  for(var cid3 in state.countries) out += '<option value="'+cid3+'">'+esc(state.countries[cid3].name)+'</option>';
+  out += '</select><label>رویداد</label><select name="event">';
+  for(var e=0;e<EVENT_DEFS.length;e++) out += '<option value="'+EVENT_DEFS[e].id+'">'+EVENT_DEFS[e].emoji+' '+EVENT_DEFS[e].name+'</option>';
+  out += '</select><div class="btn-row"><button class="btn btn-blue" type="submit">اعمال رویداد</button></div></form></div>';
+  /* چالش دستی */
+  out += '<div class="card"><div class="card-h"><h3">🎯 ساخت چالش</h3></div><form data-form="admin-challenge">'+
+    '<label>کشور</label><select name="cid">';
+  for(var cid4 in state.countries) out += '<option value="'+cid4+'">'+esc(state.countries[cid4].name)+'</option>';
+  out += '</select>'+
+    '<label>نام چالش</label><input type="text" name="name" placeholder="مثلاً: تولید ۵۰ طلا" required>'+
+    '<div class="form-row">'+
+    '<div><label>نوع</label><select name="type">'+
+    '<option value="collectFood">جمع‌آوری غذا</option><option value="collectWater">جمع‌آوری آب</option>'+
+    '<option value="produceGold">تولید طلا</option><option value="train">آموزش حیوان</option>'+
+    '<option value="buildAny">ساخت ساختمان</option><option value="trade">تجارت</option>'+
+    '<option value="winOp">پیروزی عملیات</option><option value="winWar">پیروزی جنگ</option>'+
+    '<option value="capture">اسیرگیری</option><option value="population">افزایش جمعیت</option></select></div>'+
+    '<div><label>هدف (مقدار)</label><input type="number" name="target" min="1" value="10"></div>'+
+    '<div><label>سختی</label><select name="diff"><option value="easy">آسان</option><option value="medium" selected>متوسط</option><option value="hard">سخت</option><option value="special">ویژه</option></select></div>'+
+    '</div><div class="form-row">'+
+    '<div><label>پاداش غذا</label><input type="number" name="rewardFood" min="0" value="15"></div>'+
+    '<div><label>پاداش طلا</label><input type="number" name="rewardGold" min="0" value="15"></div>'+
+    '<div><label>پاداش چوب</label><input type="number" name="rewardWood" min="0" value="0"></div>'+
+    '<div><label>پاداش آب</label><input type="number" name="rewardWater" min="0" value="0"></div>'+
+    '</div><div class="btn-row"><button class="btn btn-gold" type="submit">ثبت چالش</button></div></form></div>';
+  out += '</div>';
+  /* جریمه */
+  out += '<div class="card"><div class="card-h"><h3>⚠️ ثبت جریمه</h3></div><form data-form="admin-fine">'+
+    '<div class="form-row">'+
+    '<div><label>کشور</label><select name="cid">';
+  for(var cid5 in state.countries) out += '<option value="'+cid5+'">'+esc(state.countries[cid5].name)+'</option>';
+  out += '</select></div>'+
+    '<div><label>مقدار جریمه (طلا)</label><input type="number" name="amount" min="0" value="20"></div>'+
+    '</div><label>دلیل جریمه</label><input type="text" name="reason" placeholder="مثلاً: نقض مصونیت نامه‌رسان">'+
+    '<div class="btn-row"><button class="btn btn-red" type="submit">ثبت جریمه</button></div></form>'+
+    '<div class="divider"></div>';
+  if(state.fines.length){
+    for(var f=0;f<Math.min(8,state.fines.length);f++){
+      var fn = state.fines[f];
+      out += '<div class="history-item war"><span class="h-day">روز '+fa(fn.day)+'</span> — جریمه '+esc(getCountry(fn.country)?getCountry(fn.country).name:'?')+': '+fmt(fn.amount)+' طلا — '+esc(fn.reason)+'</div>';
+    }
+  } else out += emptyState('⚠️','جریمه‌ای ثبت نشده است');
+  out += '</div>';
+  /* جنگ‌ها و اسرا */
+  out += '<div class="grid2">';
+  out += '<div class="card"><div class="card-h"><h3>⚔️ مدیریت جنگ‌ها</h3></div>';
+  var anyW = false;
+  for(var w=0;w<state.wars.length;w++){
+    var war = state.wars[w];
+    if(war.status==='declared'){
+      anyW = true;
+      out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(getCountry(war.attacker).name)+' ⚔️ '+esc(getCountry(war.defender).name)+'</div>'+
+        '<div class="li-sub">'+esc(WAR_TYPES[war.type].name)+' — روز '+fa(war.day)+'</div></div>'+
+        '<div class="cell-actions"><button class="btn btn-xs btn-red" data-action="execute-war" data-id="'+war.id+'">اجرا</button>'+
+        '<button class="btn btn-xs btn-ghost" data-action="cancel-war" data-id="'+war.id+'">لغو</button></div></div>';
+    }
+  }
+  if(!anyW) out += emptyState('🕊️','جنگ اعلام‌شده‌ای نیست');
+  out += '</div>';
+  out += '<div class="card"><div class="card-h"><h3>⛓️ مدیریت اسرا</h3></div>';
+  var anyP = false;
+  for(var cid6 in state.countries){
+    var held = prisonersOf(state.countries[cid6]);
+    for(var h=0;h<held.length;h++){
+      anyP = true;
+      out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(held[h].name)+' ('+esc(findSpecies(held[h].speciesId).name)+')</div>'+
+        '<div class="li-sub">اسیر '+esc(state.countries[cid6].name)+' — صاحب: '+esc(getCountry(held[h].countryId).name)+'</div></div>'+
+        '<button class="btn btn-xs btn-green" data-action="admin-free-prisoner" data-id="'+held[h].id+'">آزادسازی</button></div>';
+    }
+  }
+  if(!anyP) out += emptyState('🕊️','اسیری در بازی نیست');
+  out += '</div></div>';
+  /* قوانین عمومی */
+  out += '<div class="card"><div class="card-h"><h3>🌐 قوانین عمومی بازی</h3></div><form data-form="admin-global-law">'+
+    '<label>نام قانون عمومی</label><input type="text" name="name" placeholder="مثلاً: روز صلح عمومی" required>'+
+    '<label>متن</label><textarea name="text" placeholder="شرح قانون عمومی..."></textarea>'+
+    '<div class="form-row">'+
+    '<div><label>دسته‌بندی</label><select name="category">';
+  for(var lc=0;lc<LAW_CATS.length;lc++) out += '<option value="'+LAW_CATS[lc]+'">'+LAW_CATS[lc]+'</option>';
+  out += '</select></div><div><label>اثر</label><select name="effect">';
+  for(var ek in LAW_EFFECTS) out += '<option value="'+ek+'">'+LAW_EFFECTS[ek].name+'</option>';
+  out += '</select></div></div>'+
+    '<div class="btn-row"><button class="btn btn-gold" type="submit">ابلاغ به همه کشورها</button></div></form>'+
+    '<div class="divider"></div>';
+  for(var g=0;g<state.globalLaws.length;g++){
+    var gl = state.globalLaws[g];
+    out += '<div class="list-item"><div class="li-main"><div class="li-title">'+esc(gl.name)+'</div><div class="li-sub">'+esc(gl.text)+'</div></div>'+
+      (gl.status==='active'?'<button class="btn btn-xs btn-red" data-action="cancel-global-law" data-id="'+gl.id+'">لغو</button>':'<span class="tag tag-gray">لغو شده</span>')+'</div>';
+  }
+  out += '</div>';
+  return out;
+}
+function allAnimalsOptions(){
+  var out = '';
+  for(var cid in state.countries){
+    var list = state.countries[cid].animals;
+    for(var i=0;i<list.length;i++){
+      out += '<option value="'+list[i].id+'">'+esc(list[i].name)+' — '+esc(state.countries[cid].name)+'</option>';
+    }
+  }
+  return out;
+}
+
+/* =========================================================
+   صفحه ۱۷: تنظیمات و پشتیبان‌گیری
+   ========================================================= */
+function renderSettings(){
+  var out = pTitle('⚙️','تنظیمات و پشتیبان‌گیری','ذخیره، بازیابی و مدیریت بازی');
+  out += '<div class="card"><div class="card-h"><h3>💾 ذخیره اطلاعات</h3></div>'+
+    '<p class="hint" style="font-size:.82rem">بازی به صورت خودکار پس از هر عملیات در حافظه مرورگر (localStorage) ذخیره می‌شود و با بستن مرورگر از بین نمی‌رود.</p>'+
+    '<div class="btn-row">'+
+    '<button class="btn btn-green" data-action="save-now">💾 ذخیره دستی</button>'+
+    '<button class="btn btn-gold" data-action="export-json">📤 خروجی JSON</button>'+
+    '</div></div>';
+  out += '<div class="card"><div class="card-h"><h3>📥 وارد کردن پشتیبان</h3></div>'+
+    '<label>فایل پشتیبان JSON را انتخاب کنید</label>'+
+    '<input type="file" id="import-file" accept=".json,application/json" data-action="import-file">'+
+    '<p class="hint">⚠️ با وارد کردن پشتیبان، اطلاعات فعلی جایگزین می‌شود.</p></div>';
+  out += '<div class="card"><div class="card-h"><h3>🔑 رمز عبور مدیر کل</h3></div><form data-form="change-password">'+
+    '<label>رمز فعلی</label><input type="password" name="old" required>'+
+    '<label>رمز جدید</label><input type="password" name="new" required>'+
+    '<div class="btn-row"><button class="btn btn-blue" type="submit">تغییر رمز</button></div></form>'+
+    '<p class="hint">رمز پیش‌فرض: navid123 — برای ورود به حساب نوید (مدیر کل) لازم است.</p></div>';
+  out += '<div class="card"><div class="card-h"><h3>⚠️ بازنشانی بازی</h3></div>'+
+    '<p class="hint" style="font-size:.82rem">بازنشانی فقط با تأیید مدیر کل انجام می‌شود و تمام اطلاعات را پاک می‌کند.</p>'+
+    '<div class="btn-row"><button class="btn btn-red" data-action="reset-game">بازنشانی کامل بازی</button></div></div>';
+  out += '<div class="card"><div class="card-h"><h3>ℹ️ راهنمای اجرا روی موبایل</h3></div>'+
+    '<p class="hint" style="font-size:.82rem; line-height:2.3">'+
+    '۱. فایل HTML بازی را در حافظه گوشی ذخیره کنید.<br>'+
+    '۲. با مرورگر Chrome آن را باز کنید (بازی کاملاً آفلاین اجرا می‌شود).<br>'+
+    '۳. برای دسترسی سریع‌تر، گزینه «افزودن به صفحه اصلی» مرورگر را بزنید.<br>'+
+    '۴. اطلاعات بازی در حافظه همان مرورگر ذخیره می‌شود؛ پس از منوی تنظیمات پشتیبان JSON بگیرید.<br>'+
+    '۵. بازیکنان از منوی بالای صفحه، کشور خود را انتخاب می‌کنند؛ پنل مدیر کل مخصوص نوید است.</p></div>';
+  out += '<div class="card"><div class="card-h"><h3>🎮 درباره بازی</h3></div>'+
+    '<p class="hint" style="font-size:.82rem; line-height:2.3"><b style="color:var(--gold2)">ANIMAL NATIONS</b> — شبیه‌ساز کامل حکومت و جنگ حیوانات.<br>'+
+    'چهار بازیکن و سه کشور: یسنا، سامیار و کشور مشترک رادمان و آراد. نوید مدیر کل بازی است.<br>'+
+    'جنگ‌ها کاملاً با محاسبه امتیاز انجام می‌شوند؛ هیچ حیوان واقعی به حیوان دیگر ضربه نمی‌زند. زور و سن بازیکنان هیچ اثری بر نتیجه بازی ندارد.</p></div>';
+  return out;
+}
+/* =========================================================
+   موتور رویدادها، فرم‌ها و راه‌اندازی
+   ========================================================= */
+
+function fv(form, name){
+  var el = form.querySelector('[name="'+name+'"]');
+  return el ? el.value : '';
+}
+
+var ACTIONS = {
+  /* ---------- ناوبری ---------- */
+  'nav': function(ds){ goTo(ds.page); },
+  'open-drawer': function(){ var d=$('#drawer'); if(d) d.classList.remove('hidden'); },
+  'close-drawer': function(){ var d=$('#drawer'); if(d) d.classList.add('hidden'); },
+  'close-drawer-bg': function(ds, el, e){
+    if(e.target.closest && e.target.closest('#drawer-panel')) return;
+    var d=$('#drawer'); if(d) d.classList.add('hidden');
+  },
+  'close-modal': function(){ closeModal(); },
+  'modal-bg-close': function(ds, el, e){
+    if(e.target.closest && e.target.closest('[data-stop]')) return;
+    closeModal();
+  },
+  'confirm-yes': function(){
+    var fn = _pendingConfirm;
+    closeModal();
+    if(fn) fn();
+  },
+  'save-now': function(){
+    if(saveState()) toast('اطلاعات با موفقیت ذخیره شد','success');
+  },
+
+  /* ---------- حیوانات ---------- */
+  'heal-animal': function(ds){ healAnimal(currentCountry(), ds.id); },
+  'delete-animal': function(ds){
+    var found = findAnimal(ds.id);
+    if(!found) return toast('حیوان یافت نشد','error');
+    var c = found.country;
+    if(state.session.currentPlayer!=='navid'){
+      if(c.id !== currentCountryId()) return toast('شما فقط حیوانان کشور خود را مدیریت می‌کنید','error');
+      if(posOfAnimal(c, ds.id)) return toast('این حیوان مقام حکومتی دارد؛ ابتدا برکنار کنید یا از مدیر کل بخواهید','error');
+      if(found.animal.isPrisoner) return toast('این حیوان اسیر است و حذف آن مجاز نیست','error');
+    }
+    confirmAction('آیا از حذف حیوان «'+esc(found.animal.name)+'» مطمئن هستید؟', function(){
+      for(var k in c.positions) if(c.positions[k]===ds.id) c.positions[k]=null;
+      for(var i=0;i<c.animals.length;i++) if(c.animals[i].id===ds.id){ c.animals.splice(i,1); break; }
+      logHistory(c,'animal','حیوان «'+found.animal.name+'» از فهرست حذف شد.');
+      saveState(); render();
+      toast('حیوان حذف شد','success');
+    });
+  },
+  'cancel-training': function(ds){ cancelTraining(currentCountry(), ds.id); },
+  'remove-position': function(ds){ removePosition(currentCountry(), ds.pos); },
+
+  /* ---------- اقتصاد ---------- */
+  'collect-tax': function(){ collectTax(currentCountry()); },
+  'pay-salaries': function(){
+    var c = currentCountry();
+    if(c.salariesPaidDay===state.day) return toast('حقوق امروز قبلاً پرداخت شده است','error');
+    var paid = paySalaries(c);
+    saveState(); render();
+    toast('حقوق پرداخت شد: '+fmt(paid)+' طلا','success');
+  },
+
+  /* ---------- ساختمان ---------- */
+  'start-building': function(ds){ startBuilding(currentCountry(), ds.type); },
+
+  /* ---------- جنگ و عملیات ---------- */
+  'execute-war': function(ds){
+    var w = null;
+    for(var i=0;i<state.wars.length;i++) if(state.wars[i].id===ds.id) w = state.wars[i];
+    if(!w) return toast('جنگ یافت نشد','error');
+    if(state.session.currentPlayer!=='navid' && w.attacker!==currentCountryId())
+      return toast('فقط کشور مهاجم یا مدیر کل می‌تواند نبرد را اجرا کند','error');
+    confirmAction('آیا از اجرای نبرد مطمئن هستید؟ نتیجه نهایی است و قابل دست‌کاری نیست.', function(){
+      var res = executeWar(ds.id);
+      if(res && res.result){
+        var win = getCountry(res.result.winner);
+        openModal('نتیجه جنگ',
+          '<p style="line-height:2.4">'+
+          '⚔️ '+esc(getCountry(res.result.winner).name)+' پیروز شد!<br>'+
+          'قدرت حمله: <b>'+fmt(res.result.atkRoll)+'</b> ('+fmt(res.result.atk)+' پایه)<br>'+
+          'قدرت دفاع: <b>'+fmt(res.result.defRoll)+'</b> ('+fmt(res.result.def)+' پایه)<br>'+
+          'غنیمت: <b style="color:var(--gold2)">'+esc(res.result.spoils.text)+'</b></p>',
+          '<button class="btn btn-gold" data-action="close-modal">بستن</button>');
+      }
+    });
+  },
+  'cancel-war': function(ds){ adminEndWar(ds.id); },
+  'free-prisoner': function(ds){ freePrisoner(currentCountry(), ds.id); },
+  'pay-release': function(ds){ payForRelease(currentCountry(), ds.id); },
+
+  /* ---------- قوانین ---------- */
+  'cancel-law': function(ds){ cancelLaw(currentCountry(), ds.id); },
+  'amend-law': function(ds){
+    var c = currentCountry();
+    var law = null;
+    for(var i=0;i<c.laws.length;i++) if(c.laws[i].id===ds.id) law = c.laws[i];
+    if(!law) return toast('قانون یافت نشد','error');
+    var opts = '';
+    for(var ek in LAW_EFFECTS) opts += '<option value="'+ek+'"'+(law.effect===ek?' selected':'')+'>'+LAW_EFFECTS[ek].name+'</option>';
+    var cats = '';
+    for(var j=0;j<LAW_CATS.length;j++) cats += '<option value="'+LAW_CATS[j]+'"'+(law.category===LAW_CATS[j]?' selected':'')+'>'+LAW_CATS[j]+'</option>';
+    openModal('اصلاح قانون',
+      '<form data-form="amend-law"><input type="hidden" name="id" value="'+law.id+'">'+
+      '<label>نام قانون</label><input type="text" name="name" value="'+esc(law.name)+'">'+
+      '<label>متن قانون</label><textarea name="text">'+esc(law.text)+'</textarea>'+
+      '<div class="form-row"><div><label>دسته‌بندی</label><select name="category">'+cats+'</select></div>'+
+      '<div><label>اثر</label><select name="effect">'+opts+'</select></div></div>'+
+      '<div class="btn-row"><button class="btn btn-gold" type="submit">ذخیره اصلاحیه</button>'+
+      '<button class="btn btn-ghost" type="button" data-action="close-modal">انصراف</button></div></form>');
+  },
+
+  /* ---------- دیپلماسی ---------- */
+  'accept-proposal': function(ds){ acceptProposal(ds.id); },
+  'reject-proposal': function(ds){ rejectProposal(ds.id); },
+
+  /* ---------- تاریخچه ---------- */
+  'history-filter': function(){},
+
+  /* ---------- نقشه ---------- */
+  'map-info': function(ds){
+    var loc = ds.loc||'';
+    var owner = null;
+    if(loc.indexOf('yasna')===0) owner = getCountry('yasna');
+    else if(loc.indexOf('samiyar')===0) owner = getCountry('samiyar');
+    else if(loc.indexOf('radman')===0) owner = getCountry('radman');
+    var extra = '';
+    if(owner){
+      var bc = buildingCounts(owner);
+      if(loc.indexOf('castle')>=0) extra = 'قلعه‌های فعال: '+fa(bc.castle)+' | امتیاز دفاع قلعه‌ها: '+fa(bc.castle*5);
+      else if(loc.indexOf('tower')>=0) extra = 'برج‌های فعال: '+fa(bc.tower)+' | امتیاز دفاع برج‌ها: '+fa(bc.tower*3);
+      else if(loc.indexOf('farm')>=0) extra = 'مزارع فعال: '+fa(bc.farm);
+      else if(loc.indexOf('mine')>=0) extra = 'معادن فعال: '+fa(bc.mine);
+      else if(loc.indexOf('city')>=0) extra = 'جمعیت: '+fmt(owner.population)+' | حیوانات: '+fa(activeAnimals(owner).length);
+    }
+    openModal((ds.name||'منطقه'),
+      '<p style="line-height:2.3">'+esc(ds.desc||'')+'</p>'+
+      (owner?'<div class="list-item"><div class="li-main"><div class="li-title">'+owner.flag+' '+esc(owner.name)+'</div>'+
+        '<div class="li-sub">جمعیت '+fmt(owner.population)+' | قلمرو '+fmt(owner.territory)+' | حمله '+fa(calcAttack(owner))+' | دفاع '+fa(calcDefense(owner))+'</div></div></div>':'<p class="hint">منطقه بی‌طرف</p>')+
+      (extra?'<p class="hint">'+extra+'</p>':''),
+      '<button class="btn btn-gold" data-action="close-modal">بستن</button>');
+  },
+  'map-region': function(ds){
+    var c = getCountry(ds.region);
+    if(!c) return;
+    openModal(c.flag+' '+c.name,
+      '<p style="line-height:2.3">جمعیت: '+fmt(c.population)+'<br>قلمرو: '+fmt(c.territory)+' واحد<br>'+
+      'حیوانات: '+fa(activeAnimals(c).length)+'<br>قدرت حمله: '+fa(calcAttack(c))+' | دفاع: '+fa(calcDefense(c))+'<br>'+
+      'خزانه: غذا '+fmt(c.treasury.food)+' | آب '+fmt(c.treasury.water)+' | چوب '+fmt(c.treasury.wood)+' | طلا '+fmt(c.treasury.gold)+'</p>',
+      (c.id===currentCountryId()?'<button class="btn btn-gold" data-action="nav" data-page="country">مشاهده کامل</button>':'')+
+      '<button class="btn btn-ghost" data-action="close-modal">بستن</button>');
+  },
+
+  /* ---------- مدیر کل ---------- */
+  'advance-day': function(){
+    confirmAction('روز جدید آغاز شود؟ (آموزش‌ها، ساختمان‌ها، تولیدات و عملیات‌ها اجرا می‌شوند)', function(){
+      advanceDay();
+    });
+  },
+  'admin-view-country': function(ds){
+    state.session.viewCountry = ds.cid;
+    saveState();
+    goTo('country');
+  },
+  'admin-delete-animal-pick': function(ds, el){
+    var form = el.closest('form');
+    var id = fv(form,'animal');
+    if(!id) return toast('حیوانی انتخاب نشده است','error');
+    confirmAction('حذف این حیوان توسط مدیر کل انجام می‌شود. مطمئن هستید؟', function(){
+      adminDeleteAnimal(id);
+    });
+  },
+  'admin-free-prisoner': function(ds){ adminFreeAnyPrisoner(ds.id); },
+  'cancel-global-law': function(ds){ cancelGlobalLaw(ds.id); toast('قانون عمومی لغو شد','info'); },
+
+  /* ---------- تنظیمات ---------- */
+  'export-json': function(){ exportGame(); },
+  'reset-game': function(){
+    if(state.session.currentPlayer!=='navid') return toast('بازنشانی بازی فقط با تأیید مدیر کل ممکن است','error');
+    if(!state.session.adminAuthed) return toast('ابتدا به حساب مدیر کل وارد شوید','error');
+    resetGame();
+  }
+};
+
+/* ---------- فرم‌ها ---------- */
+var FORMS = {
+  'set-emperor': function(form){
+    assignPosition(currentCountry(), fv(form,'animal'), 'emperor');
+  },
+  'add-animal': function(form){
+    var c = currentCountry();
+    var name = fv(form,'name').trim();
+    if(!name) return toast('نام حیوان الزامی است','error');
+    addAnimalTo(c, name, fv(form,'species'));
+    saveState(); render();
+    toast('حیوان جدید ثبت شد','success');
+  },
+  'start-training': function(form){
+    startTraining(currentCountry(), fv(form,'animal'), fv(form,'job'), fv(form,'speed'));
+    setTimeout(updateTrainingPreview, 50);
+  },
+  'assign-position': function(form){
+    assignPosition(currentCountry(), fv(form,'animal'), fv(form,'pos'));
+  },
+  'buy-res': function(form){ buyResource(currentCountry(), fv(form,'key'), fv(form,'amount')); },
+  'sell-res': function(form){ sellResource(currentCountry(), fv(form,'key'), fv(form,'amount')); },
+  'barter': function(form){
+    var c = currentCountry();
+    var give = {}, receive = {};
+    give[fv(form,'giveKey')] = Math.floor(Number(fv(form,'giveAmt'))||0);
+    receive[fv(form,'getKey')] = Math.floor(Number(fv(form,'getAmt'))||0);
+    if(give[fv(form,'giveKey')]<=0 || receive[fv(form,'getKey')]<=0) return toast('مقادیر باید بزرگ‌تر از صفر باشند','error');
+    barter(c.id, fv(form,'target'), give, receive);
+  },
+  'declare-war': function(form){
+    declareWar(currentCountryId(), fv(form,'target'), fv(form,'type'));
+  },
+  'start-op': function(form){
+    startOperation(currentCountry(), fv(form,'target'), fv(form,'type'));
+  },
+  'exchange-prisoners': function(form){
+    var mine = [], theirs = [];
+    var mSel = form.querySelector('[name=mine]'), tSel = form.querySelector('[name=theirs]');
+    if(mSel) for(var i=0;i<mSel.options.length;i++) if(mSel.options[i].selected) mine.push(mSel.options[i].value);
+    if(tSel) for(var j=0;j<tSel.options.length;j++) if(tSel.options[j].selected) theirs.push(tSel.options[j].value);
+    exchangePrisoners(mine, theirs);
+  },
+  'propose-law': function(form){
+    proposeLaw(currentCountry(), {
+      name:fv(form,'name'), text:fv(form,'text'),
+      category:fv(form,'category'), effect:fv(form,'effect')
+    });
+  },
+  'amend-law': function(form){
+    amendLaw(currentCountry(), fv(form,'id'), {
+      name:fv(form,'name'), text:fv(form,'text'),
+      category:fv(form,'category'), effect:fv(form,'effect')
+    });
+    closeModal();
+  },
+  'propose-treaty': function(form){
+    proposeTreaty(currentCountryId(), fv(form,'target'), fv(form,'type'), fv(form,'text'));
+  },
+  'send-letter': function(form){
+    sendLetter(currentCountryId(), fv(form,'target'), fv(form,'messenger'), fv(form,'text'));
+  },
+  'admin-login': function(form){
+    if(fv(form,'password') === state.settings.adminPassword){
+      state.session.adminAuthed = true;
+      state.session.currentPlayer = 'navid';
+      saveState(); closeModal();
+      goTo('admin');
+      toast('به پنل مدیر کل خوش آمدید','success');
+    } else {
+      toast('رمز عبور اشتباه است','error');
+    }
+  },
+  'admin-set-res': function(form){
+    var cid = fv(form,'cid');
+    adminSetRes(cid,'food',fv(form,'food'));
+    adminSetRes(cid,'water',fv(form,'water'));
+    adminSetRes(cid,'wood',fv(form,'wood'));
+    adminSetRes(cid,'gold',fv(form,'gold'));
+  },
+  'admin-add-animal': function(form){
+    adminAddAnimal(fv(form,'cid'), fv(form,'name'), fv(form,'species'));
+  },
+  'admin-set-power': function(form){
+    adminSetPower(fv(form,'animal'), fv(form,'power'));
+  },
+  'admin-species-power': function(form){
+    adminSetSpeciesPower(fv(form,'species'), fv(form,'power'));
+  },
+  'admin-prices': function(form){
+    adminSetPrice('food', fv(form,'food'));
+    adminSetPrice('water', fv(form,'water'));
+    adminSetPrice('wood', fv(form,'wood'));
+  },
+  'admin-event': function(form){
+    adminApplyEvent(fv(form,'cid'), fv(form,'event'));
+  },
+  'admin-challenge': function(form){
+    adminCreateChallenge(fv(form,'cid'), {
+      name:fv(form,'name'), type:fv(form,'type'),
+      target:fv(form,'target'), diff:fv(form,'diff'),
+      rewardFood:Number(fv(form,'rewardFood')), rewardGold:Number(fv(form,'rewardGold')),
+      rewardWood:Number(fv(form,'rewardWood')), rewardWater:Number(fv(form,'rewardWater'))
+    });
+  },
+  'admin-fine': function(form){
+    adminAddFine(fv(form,'cid'), fv(form,'amount'), fv(form,'reason'));
+  },
+  'admin-global-law': function(form){
+    proposeGlobalLaw({ name:fv(form,'name'), text:fv(form,'text'), category:fv(form,'category'), effect:fv(form,'effect') });
+  },
+  'change-password': function(form){
+    if(state.session.currentPlayer!=='navid') return toast('فقط مدیر کل می‌تواند رمز را تغییر دهد','error');
+    if(fv(form,'old') !== state.settings.adminPassword) return toast('رمز فعلی اشتباه است','error');
+    var nw = fv(form,'new').trim();
+    if(nw.length<4) return toast('رمز جدید باید حداقل ۴ کاراکتر باشد','error');
+    state.settings.adminPassword = nw;
+    saveState();
+    toast('رمز عبور تغییر کرد','success');
+    render();
+  }
+};
+
+function applyHistoryFilter(val){
+  var c = currentCountry();
+  var el = $('#history-list');
+  if(!el) return;
+  var items = c.history.filter(function(h){ return val==='all' || h.type===val; });
+  var out = '';
+  if(!items.length) out = emptyState('📭','رویدادی با این فیلتر یافت نشد');
+  else for(var i=0;i<Math.min(40,items.length);i++) out += historyItem(items[i]);
+  el.innerHTML = out;
+}
+
+function switchPlayer(pid){
+  if(pid==='navid' && !state.session.adminAuthed){
+    openModal('ورود مدیر کل',
+      '<form data-form="admin-login">'+
+      '<label>رمز عبور مدیر کل</label>'+
+      '<input type="password" name="password" placeholder="رمز عبور" required>'+
+      '<div class="btn-row"><button class="btn btn-gold" type="submit">ورود</button>'+
+      '<button class="btn btn-ghost" type="button" data-action="close-modal">انصراف</button></div></form>'+
+      '<p class="hint">رمز پیش‌فرض: navid123 (قابل تغییر از تنظیمات)</p>');
+    renderHeader();
+    return;
+  }
+  state.session.currentPlayer = pid;
+  if(pid==='navid'){ state.session.adminAuthed = true; currentPage = 'admin'; }
+  else { currentPage = 'dashboard'; }
+  saveState();
+  render();
+  toast('بازیکن فعال: '+ (state.players.filter(function(p){return p.id===pid;})[0]||{name:''}).name,'success');
+}
+
+/* ---------- نگاشت صفحات به توابع رندر ---------- */
+var RENDERERS = {
+  dashboard:  renderDashboard,
+  map:        renderMap,
+  country:    renderCountry,
+  animals:    renderAnimals,
+  training:   renderTraining,
+  government: renderGovernment,
+  economy:    renderEconomy,
+  buildings:  renderBuildings,
+  war:        renderWar,
+  prisoners:  renderPrisoners,
+  laws:       renderLaws,
+  history:    renderHistory,
+  challenges: renderChallenges,
+  events:     renderEvents,
+  diplomacy:  renderDiplomacy,
+  admin:      renderAdmin,
+  settings:   renderSettings
+};
+
+/* ---------- رویدادهای DOM ---------- */
+document.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('[data-action]') : null;
+  if(!el) return;
+  var act = el.dataset.action;
+  if(el.tagName==='SELECT' || el.tagName==='INPUT' || el.tagName==='TEXTAREA') return;
+  var fn = ACTIONS[act];
+  if(fn){
+    if(el.tagName==='A' || el.type==='submit') e.preventDefault();
+    fn(el.dataset, el, e);
+  }
+});
+document.addEventListener('submit', function(e){
+  var form = e.target.closest ? e.target.closest('form[data-form]') : null;
+  if(!form) return;
+  e.preventDefault();
+  var fn = FORMS[form.dataset.form];
+  if(fn) fn(form);
+});
+document.addEventListener('change', function(e){
+  var el = e.target.closest ? e.target.closest('[data-action]') : null;
+  if(!el) return;
+  var act = el.dataset.action;
+  if(act==='switch-player'){ switchPlayer(el.value); }
+  else if(act==='training-preview'){ updateTrainingPreview(); }
+  else if(act==='op-preview'){ updateOpPreview(); }
+  else if(act==='history-filter'){ applyHistoryFilter(el.value); }
+  else if(act==='import-file'){ if(el.files && el.files[0]) importGame(el.files[0]); }
+});
+
+/* ---------- راه‌اندازی ---------- */
+function init(){
+  state = loadState();
+  if(!state){
+    state = defaultState();
+    saveState();
+  }
+  /* سازگاری با نسخه‌های قبلی */
+  if(!state.settings) state.settings = { adminPassword:'navid123' };
+  if(!state.session) state.session = { currentPlayer:'yasna', viewCountry:'yasna', adminAuthed:false };
+  if(!state.pendingOps) state.pendingOps = [];
+  if(!state.opsLog) state.opsLog = [];
+  if(!state.messages) state.messages = [];
+  if(!state.proposals) state.proposals = [];
+  if(!state.globalLaws) state.globalLaws = [];
+  if(!state.fines) state.fines = [];
+  if(!state.eventsLog) state.eventsLog = [];
+  for(var cid in state.countries){
+    var c = state.countries[cid];
+    if(!c.challenge) generateChallenge(c);
+    if(!c.effects) c.effects = [];
+    if(!c.challengeHistory) c.challengeHistory = [];
+  }
+  render();
+  if(currentPage==='training') updateTrainingPreview();
+  if(currentPage==='war') updateOpPreview();
+}
+
+try{
+  init();
+}catch(err){
+  try{
+    var pg = $('#page');
+    if(pg) pg.innerHTML = '<div class="card"><h3>⚠️ خطا در راه‌اندازی بازی</h3><p class="hint">'+esc(err && err.message ? err.message : String(err))+'</p>'+
+      '<div class="btn-row"><button class="btn btn-red" onclick="localStorage.removeItem(\'animalNationsSave_v3\'); location.reload();">بازنشانی و شروع مجدد</button></div></div>';
+    console.error(err);
+  }catch(e2){}
+}
+
+window.addEventListener('beforeunload', function(){ try{ saveState(); }catch(e){} });
+</script>
+</body>
+</html>
